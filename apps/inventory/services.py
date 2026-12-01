@@ -11,6 +11,8 @@ from decimal import Decimal
 from django.db import transaction
 from django.utils.translation import gettext as _
 
+from apps.core.formatting import qty_with_unit
+
 from .models import Stock, StockMovement
 
 
@@ -41,14 +43,14 @@ def change_stock(*, product, location, delta, reason, user, document_number=""):
         if new_quantity < 0:
             raise StockError(
                 _(
-                    "%(product)s: %(location)s da yetarli qoldiq yo'q "
+                    "%(product)s: %(location)s yacheykasida yetarli qoldiq yo'q "
                     "(bor: %(have)s, kerak: %(need)s)"
                 )
                 % {
                     "product": product.name,
                     "location": location.code,
-                    "have": stock.quantity.normalize(),
-                    "need": (-delta).normalize(),
+                    "have": qty_with_unit(stock.quantity, product),
+                    "need": qty_with_unit(-delta, product),
                 }
             )
         stock.quantity = new_quantity

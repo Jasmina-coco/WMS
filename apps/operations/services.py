@@ -10,6 +10,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from apps.core.formatting import qty_with_unit
 from apps.inventory.models import Stock, StockMovement
 from apps.inventory.services import StockError, change_stock
 
@@ -82,11 +83,12 @@ def start_picking(document, user):
         available = stock.quantity if stock else 0
         if available < line.quantity:
             raise StockError(
-                _("%(product)s: %(location)s da faqat %(have)s bor.")
+                _("%(product)s: %(location)s yacheykasida faqat %(have)s bor, kerak %(need)s.")
                 % {
                     "product": line.product.name,
                     "location": line.location.code,
-                    "have": available,
+                    "have": qty_with_unit(available, line.product),
+                    "need": qty_with_unit(line.quantity, line.product),
                 }
             )
     document.status = Status.PICKING

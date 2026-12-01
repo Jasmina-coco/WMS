@@ -123,6 +123,8 @@ DATABASES = {
 }
 
 AUTH_USER_MODEL = "accounts.User"
+# Login katta-kichik harfga qaramaydi: "Jasmina" va "jasmina" — bitta foydalanuvchi
+AUTHENTICATION_BACKENDS = ["apps.accounts.backends.CaseInsensitiveModelBackend"]
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "accounts:after_login"
 LOGOUT_REDIRECT_URL = "landing:home"

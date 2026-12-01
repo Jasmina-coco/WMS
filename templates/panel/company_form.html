@@ -1,5 +1,6 @@
 {% extends "panel/base.html" %}
 {% load i18n %}
+{% block title %}{% if object %}{{ object.name }}{% else %}{% translate "Yangi kompaniya" %}{% endif %} — {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="page-head"><h1>{% if object %}{{ object.name }}{% else %}{% translate "Yangi kompaniya" %}{% endif %}</h1></div>
 <div class="card form-card">

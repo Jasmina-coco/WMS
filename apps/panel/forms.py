@@ -4,17 +4,18 @@ from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Company, User
+from apps.core.forms import TidyFormMixin
 from apps.landing.models import Lead
 
 
-class LeadUpdateForm(forms.ModelForm):
+class LeadUpdateForm(TidyFormMixin, forms.ModelForm):
     class Meta:
         model = Lead
         fields = ["status", "admin_note"]
         widgets = {"admin_note": forms.Textarea(attrs={"rows": 4})}
 
 
-class CompanyForm(forms.ModelForm):
+class CompanyForm(TidyFormMixin, forms.ModelForm):
     class Meta:
         model = Company
         fields = ["name", "contact_person", "phone", "note", "is_active"]

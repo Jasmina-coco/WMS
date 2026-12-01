@@ -1,7 +1,7 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from apps.core.forms import CompanyModelForm
+from apps.core.forms import CompanyModelForm, QuantityInput
 
 from .models import Category, Product
 
@@ -27,6 +27,7 @@ class ProductForm(CompanyModelForm):
     class Meta:
         model = Product
         fields = ["sku", "name", "category", "unit", "barcode", "min_stock", "image", "is_active"]
+        widgets = {"min_stock": QuantityInput}
 
     def clean_sku(self):
         sku = self.cleaned_data["sku"].strip().upper()

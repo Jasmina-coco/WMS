@@ -1,9 +1,14 @@
+from collections import defaultdict
+from decimal import Decimal
+
 from django import forms
 from django.forms import BaseInlineFormSet, inlineformset_factory
 from django.utils.translation import gettext_lazy as _
 
 from apps.catalog.models import Product
-from apps.core.forms import CompanyModelForm
+from apps.core.formatting import qty_with_unit
+from apps.core.forms import CompanyModelForm, QuantityInput, TidyFormMixin, tidy_choice_labels
+from apps.inventory.models import Stock
 from apps.warehouses.models import Location
 
 from .models import Attachment, Document, DocumentLine, StockCount
@@ -34,10 +39,26 @@ class DocumentForm(CompanyModelForm):
         widgets = {"note": forms.Textarea(attrs={"rows": 2})}
 
 
-class LineForm(forms.ModelForm):
+class LocationSelect(forms.Select):
+    """Har bir yacheykaga omborini yozadi: ro'yxat tanlangan omborga qarab saralanadi."""
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex, attrs)
+        instance = getattr(value, "instance", None)
+        if instance is not None:
+            option["attrs"]["data-warehouse"] = instance.warehouse_id
+        return option
+
+
+class LineForm(TidyFormMixin, forms.ModelForm):
     class Meta:
         model = DocumentLine
         fields = ["product", "location", "to_location", "quantity"]
+        widgets = {
+            "location": LocationSelect,
+            "to_location": LocationSelect,
+            "quantity": QuantityInput,
+        }
 
 
 class BaseLineFormSet(BaseInlineFormSet):
@@ -76,6 +97,7 @@ class BaseLineFormSet(BaseInlineFormSet):
             form.fields["to_location"].required = True
         else:
             del form.fields["to_location"]
+        tidy_choice_labels(form)
 
     def save_new(self, form, commit=True):
         form.instance.company = self.company
@@ -88,6 +110,83 @@ class BaseLineFormSet(BaseInlineFormSet):
         ]
         if not filled:
             raise forms.ValidationError(_("Kamida bitta qator kiriting."))
+
+    def check_against(self, header):
+        """
+        Qatorlarni hujjat sarlavhasi bilan solishtiradi — xato tasdiqlashda emas,
+        saqlashning o'zida chiqsin:
+          * yacheyka tanlangan omborga tegishli bo'lsin;
+          * ko'chirishda "qayerga" qabul qiluvchi omborda va "qayerdan"dan farqli bo'lsin;
+          * chiqim va ko'chirishda yacheykada yetarli qoldiq bo'lsin.
+        Xatolar tegishli qatorning tegishli maydoniga yoziladi. Hammasi to'g'ri bo'lsa True.
+        """
+        warehouse = header.get("warehouse")
+        dest = header.get("dest_warehouse")
+        is_transfer = self.kind == Document.Kind.TRANSFER
+        takes_stock = self.kind in (Document.Kind.SHIPMENT, Document.Kind.TRANSFER)
+        needed = defaultdict(Decimal)
+        first_form = {}
+        ok = True
+
+        for form in self.forms:
+            data = getattr(form, "cleaned_data", None)
+            if not data or data.get("DELETE"):
+                continue
+            product = data.get("product")
+            location = data.get("location")
+            to_location = data.get("to_location")
+            quantity = data.get("quantity")
+
+            if location and warehouse and location.warehouse_id != warehouse.pk:
+                form.add_error(
+                    "location",
+                    _("Bu yacheyka «%(warehouse)s» omboriga tegishli emas.")
+                    % {"warehouse": warehouse.name},
+                )
+                ok = False
+                continue
+            if is_transfer and to_location:
+                if dest and to_location.warehouse_id != dest.pk:
+                    form.add_error(
+                        "to_location",
+                        _("Bu yacheyka «%(warehouse)s» omboriga tegishli emas.")
+                        % {"warehouse": dest.name},
+                    )
+                    ok = False
+                    continue
+                if location and to_location.pk == location.pk:
+                    form.add_error(
+                        "to_location", _("Tovar olinadigan va qo'yiladigan joy bir xil bo'lmasin.")
+                    )
+                    ok = False
+                    continue
+            if takes_stock and product and location and quantity:
+                key = (product.pk, location.pk)
+                needed[key] += quantity
+                first_form.setdefault(key, (form, product, location))
+
+        for key, quantity in needed.items():
+            form, product, location = first_form[key]
+            stock = Stock.objects.filter(product=product, location=location).first()
+            available = stock.quantity if stock else Decimal("0")
+            if quantity > available:
+                if available > 0:
+                    message = _(
+                        "%(location)s yacheykasida faqat %(have)s bor, siz %(need)s kiritdingiz."
+                    )
+                else:
+                    message = _("%(location)s yacheykasida bu tovar yo'q.")
+                form.add_error(
+                    "quantity",
+                    message
+                    % {
+                        "location": location.code,
+                        "have": qty_with_unit(available, product),
+                        "need": qty_with_unit(quantity, product),
+                    },
+                )
+                ok = False
+        return ok
 
 
 LineFormSet = inlineformset_factory(
@@ -104,6 +203,7 @@ class AttachmentForm(forms.ModelForm):
     class Meta:
         model = Attachment
         fields = ["file"]
+        error_messages = {"file": {"required": _("Avval faylni tanlang.")}}
 
     def clean_file(self):
         file = self.cleaned_data["file"]
@@ -112,7 +212,7 @@ class AttachmentForm(forms.ModelForm):
         return file
 
 
-class StockCountForm(forms.ModelForm):
+class StockCountForm(TidyFormMixin, forms.ModelForm):
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["warehouse"].queryset = user.allowed_warehouses().filter(is_active=True)
@@ -122,12 +222,17 @@ class StockCountForm(forms.ModelForm):
         fields = ["warehouse", "zone"]
 
 
-class CountExtraLineForm(forms.Form):
+class CountExtraLineForm(TidyFormMixin, forms.Form):
     """Sanoqda tizimda yo'q, lekin joyida topilgan tovarni qo'shish uchun."""
 
     product = forms.ModelChoiceField(label=_("Tovar"), queryset=Product.objects.none())
     location = forms.ModelChoiceField(label=_("Joy"), queryset=Location.objects.none())
-    counted_quantity = forms.DecimalField(label=_("Sanalgan miqdor"), min_value=0)
+    counted_quantity = forms.DecimalField(
+        label=_("Sanalgan miqdor"),
+        min_value=0,
+        widget=QuantityInput,
+        error_messages={"min_value": _("Miqdor manfiy bo'lishi mumkin emas.")},
+    )
 
     def __init__(self, *args, count, **kwargs):
         super().__init__(*args, **kwargs)

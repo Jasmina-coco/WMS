@@ -1,5 +1,6 @@
 {% extends "app_base.html" %}
 {% load i18n %}
+{% block top_title %}{% firstof title view.title %}{% endblock %}
 {% block title %}{% firstof title view.title %} — {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="page-head">

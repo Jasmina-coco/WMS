@@ -1,5 +1,7 @@
 {% extends "app_base.html" %}
 {% load i18n %}
+{% block top_title %}{% translate "Rollar" %}{% endblock %}
+{% block title %}{% if object %}{{ object.name }}{% else %}{% translate "Yangi rol" %}{% endif %} — {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="page-head"><h1>{% if object %}{{ object.name }}{% else %}{% translate "Yangi rol" %}{% endif %}</h1></div>
 <form method="post" class="card stack" novalidate>

@@ -1,5 +1,7 @@
 {% extends "app_base.html" %}
 {% load i18n wms %}
+{% block top_title %}{% translate "Inventarizatsiya" %}{% endblock %}
+{% block title %}{{ count.number }} — {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="page-head">
   <h1>{{ count.number }} <span class="badge badge-{{ count.status }}">{{ count.get_status_display }}</span></h1>
@@ -17,7 +19,7 @@
   </dl>
 </div>
 
-<form method="post" class="card table-wrap">
+<form method="post" class="card table-wrap" data-count-form novalidate>
   {% csrf_token %}
   {% if is_open %}<p class="muted small no-print">{% translate "Har bir qatorga haqiqatda sanalgan miqdorni yozing. Sanalmagan qatorni bo'sh qoldiring — u o'zgarmaydi." %}</p>{% endif %}
   <table>
@@ -34,10 +36,11 @@
         <td class="num">{{ line.system_quantity|qty }}</td>
         <td class="num" style="width:140px">
           {% if is_open %}
-            <input type="number" step="0.001" min="0" name="counted_{{ line.pk }}" value="{% if line.counted_quantity is not None %}{{ line.counted_quantity|qty }}{% endif %}">
+            <input type="number" step="any" min="0" inputmode="decimal" name="counted_{{ line.pk }}" data-system="{{ line.system_quantity|qty }}" value="{% if line.counted_quantity is not None %}{{ line.counted_quantity|qty }}{% endif %}" aria-label="{% translate 'Sanalgan miqdor' %}">
+            <div class="error small hidden" data-count-error>{% translate "Miqdor manfiy bo'lishi mumkin emas." %}</div>
           {% else %}{{ line.counted_quantity|qty|default:"—" }}{% endif %}
         </td>
-        <td class="num {% if line.difference > 0 %}plus{% elif line.difference < 0 %}minus{% endif %}">
+        <td class="num {% if line.difference > 0 %}plus{% elif line.difference < 0 %}minus{% endif %}" data-diff>
           {% if line.difference is not None %}{% if line.difference > 0 %}+{% endif %}{{ line.difference|qty }}{% else %}—{% endif %}
         </td>
       </tr>

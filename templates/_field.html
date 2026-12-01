@@ -1,6 +1,6 @@
 {# Bitta forma maydoni: label, input, yordam matni va xatolar #}
 <div class="field {{ class }}">
-  {% if field.field.widget.input_type == "checkbox" %}
+  {% if field.field.widget.input_type == "checkbox" and not field.field.widget.allow_multiple_selected %}
     <label class="check">{{ field }} {{ field.label }}</label>
   {% else %}
     <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>

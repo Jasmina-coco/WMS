@@ -70,7 +70,7 @@
       <button type="button" class="icon-btn menu-toggle" aria-label="{% translate 'Menyu' %}">{% include "_icon.html" with name="menu" %}</button>
       <div class="topbar-title">
         <b>{% block top_title %}{{ request.company.name }}{% endblock %}</b>
-        <small>{% block top_sub %}{% translate "Omborlarni boshqarish tizimi" %}{% endblock %}</small>
+        <small>{% block top_sub %}{% if request.company %}{{ request.company.name }}{% else %}{% translate "Omborlarni boshqarish tizimi" %}{% endif %}{% endblock %}</small>
       </div>
       {% block top_search %}
       {% if user|can:"products.view" %}

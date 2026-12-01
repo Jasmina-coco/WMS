@@ -116,3 +116,32 @@ class PageSmokeTests(TestCase):
         for url in urls:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
+
+
+class CaseInsensitiveLoginTests(TestCase):
+    def setUp(self):
+        from apps.accounts.models import User
+
+        self.user = User.objects.create_superuser("jasmina", password="Pass-12345!")
+
+    def test_login_ignores_username_case(self):
+        response = self.client.post(
+            "/login/", {"username": "Jasmina", "password": "Pass-12345!"}, follow=True
+        )
+        self.assertEqual(response.context["user"], self.user)
+
+    def test_wrong_password_still_fails(self):
+        response = self.client.post("/login/", {"username": "JASMINA", "password": "wrong"})
+        self.assertFalse(response.context["user"].is_authenticated)
+
+    def test_staff_username_must_be_unique_ignoring_case(self):
+        from apps.accounts.forms import StaffForm
+        from apps.core.testing import make_company
+
+        d = make_company()
+        form = StaffForm(
+            data={"username": "JASMINA", "password": "Pass-12345!x", "is_active": "on"},
+            company=d["company"],
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("username", form.errors)

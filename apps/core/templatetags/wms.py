@@ -1,4 +1,8 @@
+from decimal import Decimal
+
 from django import template
+
+from apps.core.formatting import plain_qty
 
 register = template.Library()
 
@@ -12,12 +16,20 @@ def can(user, permission):
 @register.filter
 def qty(value):
     """Miqdorni ortiqcha nollarsiz ko'rsatadi: 12.500 -> 12.5, 3.000 -> 3"""
-    if value is None:
-        return "0"
-    text = f"{value:f}"
-    if "." in text:
-        text = text.rstrip("0").rstrip(".")
-    return text or "0"
+    return plain_qty(value)
+
+
+@register.filter
+def is_number(value):
+    return isinstance(value, (int, float, Decimal)) and not isinstance(value, bool)
+
+
+@register.filter
+def cell(value):
+    """Hisobot katagi: sonlar ortiqcha nollarsiz va nuqta bilan (6.25, 6,25 emas)."""
+    if is_number(value):
+        return plain_qty(value)
+    return value
 
 
 @register.simple_tag(takes_context=True)

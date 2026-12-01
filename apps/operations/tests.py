@@ -129,3 +129,155 @@ class DocumentFlowTests(TestCase):
         self.assertEqual(self.stock(self.d["loc_a"]), Decimal("7"))
         self.assertEqual(Stock.objects.get().quantity, Decimal("7"))
         self.assertEqual(StockMovement.objects.filter(reason="count").get().quantity, Decimal("-3"))
+
+
+class DocumentFormValidationTests(TestCase):
+    """Xatolar tasdiqlashda emas, hujjatni saqlashning o'zida chiqishi kerak."""
+
+    def setUp(self):
+        self.d = make_company()
+        self.other_wh = Warehouse.objects.create(company=self.d["company"], name="Ikkinchi")
+        self.other_loc = Location.objects.create(
+            company=self.d["company"], warehouse=self.other_wh, code="B-01"
+        )
+        self.client.force_login(self.d["manager"])
+
+    def post(self, kind, location, quantity="5", to_location=None, dest=None):
+        data = {
+            "warehouse": self.d["warehouse"].pk,
+            "partner": "Test",
+            "note": "",
+            "lines-TOTAL_FORMS": "1",
+            "lines-INITIAL_FORMS": "0",
+            "lines-MIN_NUM_FORMS": "0",
+            "lines-MAX_NUM_FORMS": "1000",
+            "lines-0-product": self.d["product"].pk,
+            "lines-0-location": location.pk,
+            "lines-0-quantity": quantity,
+        }
+        if kind == "transfer":
+            data["dest_warehouse"] = (dest or self.d["warehouse"]).pk
+            data["lines-0-to_location"] = to_location.pk
+        return self.client.post(f"/app/docs/{kind}/new/", data)
+
+    def test_receipt_rejects_location_of_other_warehouse(self):
+        response = self.post("receipt", self.other_loc)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "omboriga tegishli emas")
+        self.assertFalse(Document.objects.exists())
+
+    def test_receipt_with_own_location_is_saved(self):
+        response = self.post("receipt", self.d["loc_a"])
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Document.objects.count(), 1)
+
+    def test_transfer_rejects_same_location(self):
+        response = self.post("transfer", self.d["loc_a"], to_location=self.d["loc_a"])
+        self.assertContains(response, "bir xil bo")
+        self.assertFalse(Document.objects.exists())
+
+    def test_shipment_rejects_more_than_stock_with_unit(self):
+        self.d["product"].unit = "kg"
+        self.d["product"].save()
+        change_stock(
+            product=self.d["product"],
+            location=self.d["loc_a"],
+            delta=77,
+            reason="receipt",
+            user=self.d["manager"],
+        )
+        response = self.post("shipment", self.d["loc_a"], quantity="1000")
+        self.assertContains(response, "77 kg")
+        self.assertContains(response, "1000 kg")
+        self.assertNotContains(response, "77.000")
+        self.assertFalse(Document.objects.exists())
+
+    def test_location_options_carry_warehouse(self):
+        response = self.client.get("/app/docs/receipt/new/")
+        self.assertContains(response, f'data-warehouse="{self.other_wh.pk}"')
+        self.assertNotContains(response, "---------")
+
+
+class DocumentActionMessageTests(TestCase):
+    def setUp(self):
+        self.d = make_company()
+        self.user = self.d["manager"]
+        self.client.force_login(self.user)
+        change_stock(
+            product=self.d["product"],
+            location=self.d["loc_a"],
+            delta=10,
+            reason="receipt",
+            user=self.user,
+        )
+
+    def make(self, kind, **extra):
+        doc = Document.objects.create(
+            company=self.d["company"],
+            kind=kind,
+            warehouse=self.d["warehouse"],
+            created_by=self.user,
+            **extra,
+        )
+        DocumentLine.objects.create(
+            company=self.d["company"],
+            document=doc,
+            product=self.d["product"],
+            location=self.d["loc_a"],
+            to_location=self.d["loc_b"] if kind == "transfer" else None,
+            quantity=Decimal("2"),
+        )
+        return doc
+
+    def test_start_picking_says_picking_started(self):
+        doc = self.make("shipment")
+        response = self.client.post(f"/app/docs/shipment/{doc.pk}/confirm/", follow=True)
+        self.assertContains(response, "Terish boshlandi")
+        doc.refresh_from_db()
+        self.assertEqual(doc.status, "picking")
+
+    def test_transfer_draft_has_cancel_button_and_can_be_cancelled(self):
+        doc = self.make("transfer", dest_warehouse=self.d["warehouse"])
+        page = self.client.get(f"/app/docs/transfer/{doc.pk}/")
+        self.assertContains(page, f"/app/docs/transfer/{doc.pk}/cancel/")
+        self.client.post(f"/app/docs/transfer/{doc.pk}/cancel/")
+        doc.refresh_from_db()
+        self.assertEqual(doc.status, "cancelled")
+
+
+class CountFormTests(TestCase):
+    def setUp(self):
+        self.d = make_company()
+        self.client.force_login(self.d["manager"])
+        change_stock(
+            product=self.d["product"],
+            location=self.d["loc_a"],
+            delta=5,
+            reason="receipt",
+            user=self.d["manager"],
+        )
+        self.count = services.open_count(
+            company=self.d["company"],
+            warehouse=self.d["warehouse"],
+            zone="",
+            user=self.d["manager"],
+        )
+        self.line = self.count.lines.get()
+
+    def test_negative_count_is_rejected_not_silently_zeroed(self):
+        response = self.client.post(
+            f"/app/docs/counts/{self.count.pk}/",
+            {"action": "save", f"counted_{self.line.pk}": "-3"},
+            follow=True,
+        )
+        self.assertContains(response, "Hech narsa saqlanmadi")
+        self.line.refresh_from_db()
+        self.assertIsNone(self.line.counted_quantity)
+
+    def test_valid_count_is_saved(self):
+        self.client.post(
+            f"/app/docs/counts/{self.count.pk}/",
+            {"action": "save", f"counted_{self.line.pk}": "4.5"},
+        )
+        self.line.refresh_from_db()
+        self.assertEqual(self.line.counted_quantity, Decimal("4.5"))

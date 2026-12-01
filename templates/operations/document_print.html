@@ -37,7 +37,7 @@
     <tr>
       <td>{{ forloop.counter }}</td>
       <td><strong>{{ line.location.code }}</strong></td>
-      {% if kind == "transfer" %}<td><strong>{{ line.to_location.code }}</strong></td>{% endif %}
+      {% if kind == "transfer" %}<td>{{ line.to_location.warehouse.name }} / <strong>{{ line.to_location.code }}</strong></td>{% endif %}
       <td>{{ line.product.sku }}</td>
       <td>{{ line.product.name }}</td>
       <td class="num">{{ line.quantity|qty }} {{ line.product.get_unit_display }}</td>

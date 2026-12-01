@@ -1,5 +1,7 @@
 {% extends "app_base.html" %}
 {% load i18n %}
+{% block top_title %}{{ kind_label }}{% endblock %}
+{% block title %}{{ kind_label }}: {% if form.instance.pk %}{{ form.instance.number }}{% else %}{% translate "yangi hujjat" %}{% endif %} — {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="page-head">
   <h1>{{ kind_label }}: {% if form.instance.pk %}{{ form.instance.number }}{% else %}{% translate "yangi hujjat" %}{% endif %}</h1>

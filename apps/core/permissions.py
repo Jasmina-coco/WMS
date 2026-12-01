@@ -53,6 +53,7 @@ PERMISSION_GROUPS = [
             ("transfers.view", _("Ko'rish")),
             ("transfers.create", _("Yaratish")),
             ("transfers.confirm", _("Tasdiqlash")),
+            ("transfers.cancel", _("Bekor qilish")),
         ],
     ),
     (

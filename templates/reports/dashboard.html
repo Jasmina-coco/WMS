@@ -1,7 +1,8 @@
 {% extends "app_base.html" %}
 {% load i18n wms %}
+{% block title %}{% translate "Bosh sahifa" %} — {{ SITE_NAME }}{% endblock %}
 {% block top_title %}{% translate "Bosh sahifa" %}{% endblock %}
-{% block top_sub %}{{ today|date:"l, j F Y" }}{% endblock %}
+{% block top_sub %}{% get_current_language as LANG %}{% if LANG == "ru" %}{{ today|date:"l, j E Y" }}{% else %}{{ today|date:"l, j F Y" }}{% endif %}{% endblock %}
 
 {% block content %}
 {# --- 1. Salomlashish, asosiy tugmalar va bugungi raqamlar --- #}
@@ -106,13 +107,15 @@
     {# --- 5. Eng ko'p jo'natilganlar --- #}
     <div class="card dh-card">
       <div class="dh-card-head"><h2>{% translate "Eng ko'p jo'natilgan" %}</h2><small>{% translate "shu oy" %}</small></div>
+      {% if top_products %}
       <ol class="dh-top">
         {% for p in top_products %}
         <li><span>{{ p.product__name }}</span><b>{{ p.shipped|qty }}</b></li>
-        {% empty %}
-        <li class="empty">{% translate "Bu oy hali jo'natma bo'lmagan." %}</li>
         {% endfor %}
       </ol>
+      {% else %}
+      <p class="empty">{% translate "Bu oy hali jo'natma bo'lmagan." %}</p>
+      {% endif %}
     </div>
   </div>
 </section>

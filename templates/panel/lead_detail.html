@@ -1,5 +1,6 @@
 {% extends "panel/base.html" %}
 {% load i18n %}
+{% block title %}{{ lead.company_name }} — {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="page-head">
   <h1>{{ lead.company_name }} <span class="badge badge-{{ lead.status }}">{{ lead.get_status_display }}</span></h1>

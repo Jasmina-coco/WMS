@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
   {% block styles %}{% endblock %}
 </head>
-<body>
+<body data-i18n-choose-file="{% translate 'Fayl tanlash' %}" data-i18n-no-file="{% translate 'Fayl tanlanmagan' %}">
 {% block body %}{% endblock %}
 {% block scripts %}{% endblock %}
 </body>

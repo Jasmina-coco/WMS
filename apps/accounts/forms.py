@@ -57,6 +57,36 @@ class StaffForm(CompanyModelForm):
             "is_active": _("Faol"),
         }
         widgets = {"warehouses": forms.CheckboxSelectMultiple}
+        help_texts = {
+            "username": _(
+                "Tizimga kirish uchun. Lotin harflari, raqamlar va @ . + - _ belgilari, "
+                "150 belgigacha. Katta-kichik harf farq qilmaydi."
+            ),
+            "warehouses": _("Xodim faqat belgilangan omborlarda ishlaydi."),
+            "is_active": _("Belgi olib tashlansa, xodim tizimga kira olmaydi."),
+        }
+        error_messages = {
+            "username": {"unique": _("Bu login band.")},
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.instance.pk:
+            # Yangi xodimda parol majburiy — yulduzcha ham shuni ko'rsatsin
+            self.fields["password"].required = True
+            self.fields["password"].help_text = ""
+            self.fields["password"].error_messages["required"] = _(
+                "Yangi xodim uchun parol kiriting."
+            )
+
+    def clean_username(self):
+        username = self.cleaned_data["username"].strip()
+        same = User.objects.filter(username__iexact=username)
+        if self.instance.pk:
+            same = same.exclude(pk=self.instance.pk)
+        if same.exists():
+            raise forms.ValidationError(_("Bu login band."))
+        return username
 
     def clean_password(self):
         password = self.cleaned_data.get("password")

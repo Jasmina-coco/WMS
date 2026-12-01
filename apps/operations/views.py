@@ -120,7 +120,7 @@ class DocumentFormView(DocumentKindMixin, TemplateView):
 
     def post(self, request, *args, **kwargs):
         form, formset = self.build_forms(request.POST)
-        if form.is_valid() and formset.is_valid():
+        if form.is_valid() and formset.is_valid() and formset.check_against(form.cleaned_data):
             with transaction.atomic():
                 document = form.save(commit=False)
                 if not document.pk:
@@ -144,17 +144,15 @@ class DocumentDetailView(DocumentKindMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["lines"] = self.object.lines.select_related("product", "location", "to_location")
+        context["lines"] = self.object.lines.select_related(
+            "product", "location__warehouse", "to_location__warehouse"
+        )
         context["attachments"] = self.object.attachments.select_related("uploaded_by")
         context["attachment_form"] = AttachmentForm()
         context["can_upload"] = self.can("create") and self.object.status != "cancelled"
         context["can_edit"] = self.object.is_editable and self.can("create")
         context["can_confirm"] = self.object.status in ("draft", "picking") and self.can("confirm")
-        context["can_cancel"] = (
-            self.object.status in ("draft", "picking")
-            and self.kind != "transfer"
-            and self.can("cancel")
-        )
+        context["can_cancel"] = self.object.status in ("draft", "picking") and self.can("cancel")
         return context
 
 
@@ -178,11 +176,22 @@ class DocumentActionView(DocumentKindMixin, View):
                 services.cancel(document, request.user)
                 messages.success(request, _("Hujjat bekor qilindi."))
             else:
+                previous_status = document.status
                 services.confirm(document, request.user)
-                messages.success(request, _("Bajarildi."))
+                messages.success(request, self.success_message(document, previous_status))
         except StockError as error:
             messages.error(request, str(error))
         return redirect("operations:detail", kind=kind, pk=pk)
+
+    @staticmethod
+    def success_message(document, previous_status):
+        if document.kind == Document.Kind.SHIPMENT:
+            if previous_status == Document.Status.DRAFT:
+                return _("Terish boshlandi. Tovar terilgach, «Jo'natildi» tugmasini bosing.")
+            return _("Tovar jo'natildi, qoldiq kamaytirildi.")
+        if document.kind == Document.Kind.TRANSFER:
+            return _("Ko'chirish bajarildi, qoldiqlar yangilandi.")
+        return _("Kirim tasdiqlandi, qoldiq oshirildi.")
 
 
 class AttachmentUploadView(DocumentKindMixin, View):
@@ -317,22 +326,47 @@ class CountDetailView(CountMixin, DetailView):
         else:
             if not request.user.has_wms_perm("counts.do"):
                 raise PermissionDenied
-            self._save_counted(request, count)
-            messages.success(request, _("Saqlandi."))
+            bad = self._save_counted(request, count)
+            if bad:
+                messages.error(
+                    request,
+                    _(
+                        "Hech narsa saqlanmadi: quyidagi qatorlarda miqdor noto'g'ri "
+                        "(manfiy yoki son emas): %(rows)s."
+                    )
+                    % {"rows": ", ".join(bad)},
+                )
+            else:
+                messages.success(request, _("Saqlandi."))
 
         return redirect(reverse("operations:count_detail", args=[count.pk]))
 
     def _save_counted(self, request, count):
-        # Inputlar nomi: counted_<qator id>. Bo'sh qoldirilsa — hali sanalmagan
-        for line in count.lines.all():
+        """
+        Inputlar nomi: counted_<qator id>. Bo'sh qoldirilsa — hali sanalmagan.
+        Bitta qator ham noto'g'ri bo'lsa, hech narsa saqlanmaydi va o'sha
+        qatorlar ro'yxati qaytariladi (jimgina 0 ga almashtirmaymiz).
+        """
+        lines = list(count.lines.select_related("location", "product"))
+        changes, bad = [], []
+        for line in lines:
             raw = request.POST.get(f"counted_{line.pk}", "").strip().replace(",", ".")
             if raw == "":
                 value = None
             else:
                 try:
-                    value = max(Decimal(raw), Decimal("0"))
+                    value = Decimal(raw)
                 except InvalidOperation:
+                    value = Decimal("-1")
+                if not value.is_finite() or value < 0:
+                    bad.append(f"{line.location.code} — {line.product.name}")
                     continue
             if value != line.counted_quantity:
+                changes.append((line, value))
+        if bad:
+            return bad
+        with transaction.atomic():
+            for line, value in changes:
                 line.counted_quantity = value
                 line.save(update_fields=["counted_quantity", "updated_at"])
+        return []

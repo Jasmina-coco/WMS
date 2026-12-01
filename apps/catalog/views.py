@@ -29,7 +29,7 @@ class ProductListView(CompanyScopedMixin, ListView):
         category = self.request.GET.get("category")
         if category:
             qs = qs.filter(category_id=category)
-        return qs
+        return qs.order_by("name", "pk")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

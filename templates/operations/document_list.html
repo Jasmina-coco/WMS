@@ -1,5 +1,6 @@
 {% extends "app_base.html" %}
 {% load i18n %}
+{% block top_title %}{{ kind_label }}{% endblock %}
 {% block title %}{{ kind_label }} — {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="page-head">

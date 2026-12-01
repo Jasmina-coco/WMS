@@ -5,9 +5,17 @@ document.addEventListener("DOMContentLoaded", () => {
   setupMobileMenu();
   setupConfirmButtons();
   setupLineFormset();
+  setupLocationFilter();
+  setupCountForm();
+  setupFileInputs();
   setupAutoSubmitFilters();
   setupSeriesSwitch();
 });
+
+// Sahifadagi tarjima qilingan matnlar <body data-i18n-...> atributlarida keladi
+function t(key, fallback) {
+  return document.body.dataset[key] || fallback;
+}
 
 // Telefonda chap menyuni ochish/yopish
 function setupMobileMenu() {
@@ -55,6 +63,7 @@ function setupLineFormset() {
     const html = template.innerHTML.replace(/__prefix__/g, index);
     body.insertAdjacentHTML("beforeend", html);
     totalInput.value = index + 1;
+    document.dispatchEvent(new CustomEvent("lines:added", { detail: body.lastElementChild }));
     body.lastElementChild.querySelector("select, input")?.focus();
   });
 
@@ -97,6 +106,116 @@ function setupSeriesSwitch() {
     switcher.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === button));
     card.querySelectorAll("[data-series]").forEach((el) => {
       el.classList.toggle("shown", el.dataset.series === button.dataset.show);
+    });
+  });
+}
+
+// Hujjat formasi: "Joy" ro'yxatida faqat tanlangan omborning yacheykalari ko'rinadi.
+// Ko'chirishda "Qayerga" ro'yxati qabul qiluvchi omborga qarab saralanadi.
+function setupLocationFilter() {
+  const source = document.getElementById("id_warehouse");
+  const table = document.querySelector("[data-formset]");
+  if (!source || !table) return;
+  const dest = document.getElementById("id_dest_warehouse");
+
+  const filterSelect = (select, warehouseId) => {
+    let current = select.selectedOptions[0];
+    select.querySelectorAll("option[data-warehouse]").forEach((option) => {
+      const match = !warehouseId || option.dataset.warehouse === warehouseId;
+      option.hidden = !match;
+      option.disabled = !match;
+    });
+    if (current && current.disabled) select.value = "";
+  };
+
+  const apply = (root = document) => {
+    root.querySelectorAll('select[name$="-location"]').forEach((select) => filterSelect(select, source.value));
+    root.querySelectorAll('select[name$="-to_location"]').forEach((select) =>
+      filterSelect(select, dest ? dest.value : source.value)
+    );
+  };
+
+  source.addEventListener("change", () => apply());
+  dest?.addEventListener("change", () => apply());
+  document.addEventListener("lines:added", (event) => apply(event.detail));
+  apply();
+}
+
+// Inventarizatsiya: "Farq" ustuni yozish paytida yangilanadi, manfiy son
+// darhol shu qatorning o'zida ko'rsatiladi va forma yuborilmaydi.
+function setupCountForm() {
+  const form = document.querySelector("[data-count-form]");
+  if (!form) return;
+
+  const format = (value) => {
+    const rounded = Math.round(value * 1000) / 1000;
+    return String(rounded);
+  };
+
+  const update = (input) => {
+    const row = input.closest("tr");
+    const cell = row.querySelector("[data-diff]");
+    const error = row.querySelector("[data-count-error]");
+    const raw = input.value.trim().replace(",", ".");
+    const invalid = input.validity.badInput || (raw !== "" && (isNaN(Number(raw)) || Number(raw) < 0));
+
+    input.classList.toggle("invalid", invalid);
+    error?.classList.toggle("hidden", !invalid);
+    if (!cell) return invalid;
+    cell.classList.remove("plus", "minus");
+    if (raw === "" || invalid) {
+      cell.textContent = "—";
+      return invalid;
+    }
+    const diff = Number(raw) - Number(input.dataset.system || 0);
+    cell.textContent = (diff > 0 ? "+" : "") + format(diff);
+    if (diff > 0) cell.classList.add("plus");
+    if (diff < 0) cell.classList.add("minus");
+    return invalid;
+  };
+
+  const inputs = form.querySelectorAll("input[data-system]");
+  inputs.forEach((input) => {
+    input.addEventListener("input", () => update(input));
+    update(input);
+  });
+
+  form.addEventListener("submit", (event) => {
+    let firstBad = null;
+    inputs.forEach((input) => {
+      if (update(input) && !firstBad) firstBad = input;
+    });
+    if (firstBad) {
+      event.preventDefault();
+      firstBad.scrollIntoView({ block: "center", behavior: "smooth" });
+      firstBad.focus({ preventScroll: true });
+    }
+  });
+}
+
+// Fayl tanlash: brauzerning inglizcha "Choose File / No file chosen" o'rniga
+// tizim tilidagi tugma va fayl nomi.
+function setupFileInputs() {
+  document.querySelectorAll('input[type="file"]').forEach((input) => {
+    if (input.dataset.enhanced) return;
+    input.dataset.enhanced = "1";
+
+    const wrap = document.createElement("label");
+    wrap.className = "file-pick";
+    const button = document.createElement("span");
+    button.className = "btn btn-sm";
+    button.textContent = t("i18nChooseFile", "Fayl tanlash");
+    const name = document.createElement("span");
+    name.className = "file-name muted small";
+    name.textContent = t("i18nNoFile", "Fayl tanlanmagan");
+
+    input.parentNode.insertBefore(wrap, input);
+    wrap.append(input, button, name);
+    input.classList.add("file-native");
+
+    input.addEventListener("change", () => {
+      const file = input.files && input.files[0];
+      name.textContent = file ? file.name : t("i18nNoFile", "Fayl tanlanmagan");
     });
   });
 }

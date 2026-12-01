@@ -1,5 +1,6 @@
 {% extends "app_base.html" %}
 {% load i18n wms %}
+{% block top_title %}{{ kind_label }}{% endblock %}
 {% block title %}{{ document.number }} — {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -60,8 +61,8 @@
         <tr>
           <td class="nowrap">{{ line.product.sku }}</td>
           <td>{{ line.product.name }}</td>
-          <td>{{ line.location.code }}</td>
-          {% if kind == "transfer" %}<td>{{ line.to_location.warehouse.name }} / {{ line.to_location.code }}</td>{% endif %}
+          <td>{{ line.location.warehouse.name }} / <strong>{{ line.location.code }}</strong></td>
+          {% if kind == "transfer" %}<td>{{ line.to_location.warehouse.name }} / <strong>{{ line.to_location.code }}</strong></td>{% endif %}
           <td class="num">{{ line.quantity|qty }} {{ line.product.get_unit_display }}</td>
         </tr>
       {% empty %}
@@ -83,7 +84,7 @@
     </ul>
     {% endif %}
     {% if can_upload %}
-    <form method="post" enctype="multipart/form-data" action="{% url 'operations:upload' kind document.pk %}" class="filters" style="margin:0">
+    <form method="post" enctype="multipart/form-data" action="{% url 'operations:upload' kind document.pk %}" class="filters" style="margin:0" novalidate>
       {% csrf_token %}
       {{ attachment_form.file }}
       <button class="btn" type="submit">{% translate "Yuklash" %}</button>
