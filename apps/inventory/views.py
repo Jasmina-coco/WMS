@@ -1,12 +1,12 @@
 from django.db.models import Q
 from django.views.generic import ListView
 
-from apps.core.mixins import PermissionMixin
+from apps.core.mixins import PermissionMixin, SafePaginationMixin
 
 from .models import Stock, StockMovement
 
 
-class StockListView(PermissionMixin, ListView):
+class StockListView(SafePaginationMixin, PermissionMixin, ListView):
     permission = "stock.view"
     template_name = "inventory/stock_list.html"
     context_object_name = "rows"
@@ -37,7 +37,7 @@ class StockListView(PermissionMixin, ListView):
         return context
 
 
-class MovementListView(PermissionMixin, ListView):
+class MovementListView(SafePaginationMixin, PermissionMixin, ListView):
     permission = "stock.view"
     template_name = "inventory/movement_list.html"
     context_object_name = "movements"

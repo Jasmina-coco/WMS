@@ -198,3 +198,9 @@ input.invalid, select.invalid { border-color: var(--danger, #c53030); box-shadow
 .note-box .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .note-box form { margin: 0; }
 .auth .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Ma'lumot eslatmasi (masalan, "tasdiqlash kutilmoqda") */
+.notice { padding: 11px 14px; border-radius: 8px; background: var(--primary-soft); color: var(--primary-dark); }
+
+/* Uzun so'z yoki bo'sh joysiz matn kartadan chiqib ketmasin */
+.card, .meta dd, td, .notice, .messages li { overflow-wrap: anywhere; }

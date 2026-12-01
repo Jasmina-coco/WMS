@@ -8,15 +8,22 @@ from django.utils.translation import gettext_lazy as _
 from apps.catalog.models import Product
 from apps.core.formatting import qty_with_unit
 from apps.core.forms import CompanyModelForm, QuantityInput, TidyFormMixin, tidy_choice_labels
-from apps.inventory.models import Stock
 from apps.warehouses.models import Location
 
+from . import services
 from .models import Attachment, Document, DocumentLine, StockCount
 
 MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024
 
 
 class DocumentForm(CompanyModelForm):
+    note = forms.CharField(
+        label=_("Izoh"),
+        required=False,
+        max_length=1000,
+        widget=forms.Textarea(attrs={"rows": 2, "maxlength": 1000}),
+    )
+
     def __init__(self, *args, kind, user, **kwargs):
         super().__init__(*args, **kwargs)
         self.kind = kind
@@ -160,6 +167,10 @@ class BaseLineFormSet(BaseInlineFormSet):
                     )
                     ok = False
                     continue
+            if product and quantity and not product.accepts_quantity(quantity):
+                form.add_error("quantity", services.whole_unit_error(product))
+                ok = False
+                continue
             if takes_stock and product and location and quantity:
                 key = (product.pk, location.pk)
                 needed[key] += quantity
@@ -167,10 +178,15 @@ class BaseLineFormSet(BaseInlineFormSet):
 
         for key, quantity in needed.items():
             form, product, location = first_form[key]
-            stock = Stock.objects.filter(product=product, location=location).first()
-            available = stock.quantity if stock else Decimal("0")
+            available = services.available_quantity(product, location)
             if quantity > available:
-                if available > 0:
+                reserved = services.reserved_quantity(product, location)
+                if reserved > 0:
+                    message = _(
+                        "%(location)s yacheykasida bo'sh qoldiq %(have)s (yana %(reserved)s "
+                        "boshqa chiqimlar uchun terilmoqda), siz %(need)s kiritdingiz."
+                    )
+                elif available > 0:
                     message = _(
                         "%(location)s yacheykasida faqat %(have)s bor, siz %(need)s kiritdingiz."
                     )
@@ -181,7 +197,8 @@ class BaseLineFormSet(BaseInlineFormSet):
                     message
                     % {
                         "location": location.code,
-                        "have": qty_with_unit(available, product),
+                        "have": qty_with_unit(max(available, Decimal("0")), product),
+                        "reserved": qty_with_unit(reserved, product),
                         "need": qty_with_unit(quantity, product),
                     },
                 )
@@ -240,4 +257,11 @@ class CountExtraLineForm(TidyFormMixin, forms.Form):
         locations = Location.objects.filter(warehouse=count.warehouse)
         if count.zone:
             locations = locations.filter(zone__iexact=count.zone)
-        self.fields["location"].queryset = locations
+        self.fields["location"].queryset = locations.filter(is_active=True)
+
+    def clean(self):
+        data = super().clean()
+        product, quantity = data.get("product"), data.get("counted_quantity")
+        if product and quantity is not None and not product.accepts_quantity(quantity):
+            self.add_error("counted_quantity", services.whole_unit_error(product))
+        return data

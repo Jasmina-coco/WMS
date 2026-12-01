@@ -26,6 +26,17 @@ class LoginView(auth_views.LoginView):
     redirect_authenticated_user = False
 
 
+class LogoutView(auth_views.LogoutView):
+    """Chiqqach kirish sahifasi ochiladi va "Tizimdan chiqdingiz" degan xabar chiqadi."""
+
+    def post(self, request, *args, **kwargs):
+        was_signed_in = request.user.is_authenticated
+        response = super().post(request, *args, **kwargs)
+        if was_signed_in:
+            messages.info(request, _("Tizimdan chiqdingiz."))
+        return response
+
+
 @login_required
 def after_login(request):
     """Kirgandan keyin: platforma admini panelga, kompaniya xodimi WMS ga."""

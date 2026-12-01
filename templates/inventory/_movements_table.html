@@ -11,7 +11,7 @@
     <tr>
       <td class="nowrap small">{{ m.created_at|date:"d.m.Y H:i" }}</td>
       {% if not hide_product %}<td>{{ m.product.name }}</td>{% endif %}
-      <td>{{ m.location.code }}</td>
+      <td class="nowrap">{{ m.location.warehouse.name }} / <strong>{{ m.location.code }}</strong></td>
       <td>{{ m.get_reason_display }}</td>
       <td class="nowrap">{{ m.document_number|default:"—" }}</td>
       <td class="num {% if m.quantity > 0 %}plus{% else %}minus{% endif %}">{% if m.quantity > 0 %}+{% endif %}{{ m.quantity|qty }}</td>

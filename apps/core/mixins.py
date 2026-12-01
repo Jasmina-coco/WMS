@@ -68,3 +68,21 @@ class PlatformAdminMixin(LoginRequiredMixin):
         if not request.user.is_superuser:
             raise PermissionDenied
         return super().dispatch(request, *args, **kwargs)
+
+
+class SafePaginationMixin:
+    """
+    ?page=999 yoki ?page=abc kiritilsa 404 o'rniga eng yaqin mavjud sahifa
+    (oxirgi yoki birinchi) ko'rsatiladi.
+    """
+
+    def paginate_queryset(self, queryset, page_size):
+        paginator = self.get_paginator(
+            queryset,
+            page_size,
+            orphans=self.get_paginate_orphans(),
+            allow_empty_first_page=self.get_allow_empty(),
+        )
+        raw = self.kwargs.get(self.page_kwarg) or self.request.GET.get(self.page_kwarg) or 1
+        page = paginator.get_page("last" if str(raw) == "last" else raw)
+        return paginator, page, page.object_list, page.has_other_pages()

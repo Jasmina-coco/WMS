@@ -1,4 +1,3 @@
-from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from . import views
@@ -7,7 +6,7 @@ app_name = "accounts"
 
 urlpatterns = [
     path("login/", views.LoginView.as_view(), name="login"),
-    path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("logout/", views.LogoutView.as_view(), name="logout"),
     path("start/", views.after_login, name="after_login"),
     path("app/password/", views.PasswordChangeView.as_view(), name="password_change"),
     path("app/roles/", views.RoleListView.as_view(), name="roles"),

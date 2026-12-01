@@ -51,5 +51,18 @@ class Product(CompanyModel):
         ordering = ["name"]
         constraints = [models.UniqueConstraint(fields=["company", "sku"], name="unique_sku")]
 
+    # Bu birliklarda miqdor faqat butun son bo'ladi: yarim baton yoki yarim quti bo'lmaydi
+    WHOLE_UNITS = {Unit.PIECE, Unit.BOX}
+
     def __str__(self):
         return f"{self.sku} — {self.name}"
+
+    @property
+    def is_whole_unit(self):
+        return self.unit in self.WHOLE_UNITS
+
+    def accepts_quantity(self, quantity):
+        """Dona va qutida kasr miqdor (0.5 dona) bo'lmasin."""
+        return (
+            quantity is None or not self.is_whole_unit or quantity == quantity.to_integral_value()
+        )

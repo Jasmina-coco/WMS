@@ -3,14 +3,14 @@ from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
-from apps.core.mixins import CompanyScopedMixin
+from apps.core.mixins import CompanyScopedMixin, SafePaginationMixin
 from apps.inventory.models import Stock, StockMovement
 
 from .forms import CategoryForm, ProductForm
 from .models import Category, Product
 
 
-class ProductListView(CompanyScopedMixin, ListView):
+class ProductListView(SafePaginationMixin, CompanyScopedMixin, ListView):
     model = Product
     permission = "products.view"
     template_name = "catalog/product_list.html"
@@ -52,7 +52,7 @@ class ProductDetailView(CompanyScopedMixin, DetailView):
         )
         context["movements"] = StockMovement.objects.filter(
             product=self.object, location__warehouse__in=warehouses
-        ).select_related("location", "created_by")[:20]
+        ).select_related("location__warehouse", "created_by")[:20]
         return context
 
 

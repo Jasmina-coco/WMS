@@ -32,6 +32,9 @@
 </div>
 
 <div class="stack">
+  {% if awaits_approval %}
+  <div class="notice">{% translate "Hujjat saqlangan. Tasdiqlashni menejer yoki tasdiqlash huquqi bor xodim bajaradi." %}</div>
+  {% endif %}
   <div class="card">
     <dl class="meta">
       <div><dt>{% translate "Ombor" %}</dt><dd>{{ document.warehouse.name }}</dd></div>

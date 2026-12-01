@@ -3,24 +3,21 @@
   <td>
     {% for hidden in line.hidden_fields %}{{ hidden }}{% endfor %}
     {{ line.product }}
-    {% for e in line.product.errors %}<div class="error small">{{ e }}</div>{% endfor %}
   </td>
-  <td>
-    {{ line.location }}
-    {% for e in line.location.errors %}<div class="error small">{{ e }}</div>{% endfor %}
-  </td>
-  {% if line.to_location %}
-  <td>
-    {{ line.to_location }}
-    {% for e in line.to_location.errors %}<div class="error small">{{ e }}</div>{% endfor %}
-  </td>
-  {% endif %}
-  <td style="max-width:130px">
-    {{ line.quantity }}
-    {% for e in line.quantity.errors %}<div class="error small">{{ e }}</div>{% endfor %}
-  </td>
+  <td>{{ line.location }}</td>
+  {% if line.to_location %}<td>{{ line.to_location }}</td>{% endif %}
+  <td class="qty-cell">{{ line.quantity }}</td>
   <td>
     <span class="hidden">{{ line.DELETE }}</span>
-    <button type="button" class="btn btn-sm btn-danger" data-remove-line title="{% translate 'O‘chirish' %}">&times;</button>
+    <button type="button" class="btn btn-sm btn-danger" data-remove-line title="{% translate 'O‘chirish' %}" aria-label="{% translate 'O‘chirish' %}">&times;</button>
   </td>
 </tr>
+{% if line.errors and not line.DELETE.value %}
+{# Qator xatolari keng alohida qatorda — tor ustunga siqilib qolmasin #}
+<tr class="line-errors">
+  <td colspan="{% if line.to_location %}5{% else %}4{% endif %}">
+    {% for field in line.visible_fields %}{% for e in field.errors %}<div class="error small">{% if field.name != "DELETE" %}<b>{{ field.label }}:</b> {% endif %}{{ e }}</div>{% endfor %}{% endfor %}
+    {% for e in line.non_field_errors %}<div class="error small">{{ e }}</div>{% endfor %}
+  </td>
+</tr>
+{% endif %}

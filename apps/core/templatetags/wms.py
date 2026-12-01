@@ -49,9 +49,12 @@ def nav(context, url, label, icon, match="", namespace="", kind="", badge=None):
         {% nav u l "grid" match="dashboard" %}
     """
     resolved = context["request"].resolver_match
+    # Xato sahifalarida (masalan, 404) resolver_match bo'lmaydi
+    url_name = getattr(resolved, "url_name", None)
+    current_ns = getattr(resolved, "namespace", None)
     active = bool(
-        (match and resolved.url_name in match.split(","))
-        or (namespace and resolved.namespace == namespace)
+        (match and url_name in match.split(","))
+        or (namespace and current_ns == namespace)
         or (kind and context.get("kind") == kind)
     )
     return {"url": url, "label": label, "icon": icon, "active": active, "badge": badge}

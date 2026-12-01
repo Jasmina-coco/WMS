@@ -60,7 +60,7 @@
       <span class="avatar">{{ user.display_name|first|upper }}</span>
       <span class="who"><b>{{ user.display_name }}</b><small>{% if user.is_superuser %}{% translate "Platforma admini" %}{% elif user.is_manager %}{% translate "Menejer" %}{% else %}{{ user.role|default:"" }}{% endif %}</small></span>
       <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}
-        <button class="icon-btn" type="submit" title="{% translate 'Chiqish' %}">{% include "_icon.html" with name="logout" %}</button>
+        <button class="icon-btn" type="submit" title="{% translate 'Chiqish' %}" aria-label="{% translate 'Chiqish' %}" data-confirm="{% translate 'Tizimdan chiqasizmi?' %}">{% include "_icon.html" with name="logout" %}</button>
       </form>
     </div>
   </aside>

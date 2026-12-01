@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 19:45+0500\n"
+"POT-Creation-Date: 2026-12-01 23:46+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -106,7 +106,8 @@ msgid "Mas'ul shaxs"
 msgstr "Ответственное лицо"
 
 #: apps/accounts/models.py:15 apps/landing/models.py:21
-#: apps/operations/models.py:49 templates/landing/home.html:155
+#: apps/operations/forms.py:21 apps/operations/models.py:49
+#: templates/landing/home.html:155
 msgid "Izoh"
 msgstr "Комментарий"
 
@@ -129,18 +130,22 @@ msgid "Rol"
 msgstr "Роль"
 
 #: apps/accounts/models.py:62 templates/accounts/staff_list.html:12
-#: templates/reports/dashboard.html:99
+#: templates/reports/dashboard.html:112
 #: templates/warehouses/warehouse_list.html:3
 #: templates/warehouses/warehouse_list.html:4
 #: templates/warehouses/warehouse_list.html:7
 msgid "Omborlar"
 msgstr "Склады"
 
-#: apps/accounts/views.py:42
+#: apps/accounts/views.py:36
+msgid "Tizimdan chiqdingiz."
+msgstr "Вы вышли из системы."
+
+#: apps/accounts/views.py:53
 msgid "Parol o'zgartirildi."
 msgstr "Пароль изменён."
 
-#: apps/accounts/views.py:109 apps/operations/views.py:340
+#: apps/accounts/views.py:120 apps/operations/views.py:361
 msgid "Saqlandi."
 msgstr "Сохранено."
 
@@ -206,13 +211,13 @@ msgstr "Минимальный остаток"
 msgid "Rasm"
 msgstr "Изображение"
 
-#: apps/catalog/views.py:60 apps/operations/forms.py:228
+#: apps/catalog/views.py:60 apps/operations/forms.py:245
 #: apps/operations/models.py:88 apps/reports/views.py:117
 #: apps/reports/views.py:131 apps/reports/views.py:144
 #: templates/inventory/_movements_table.html:5
 #: templates/inventory/stock_list.html:17
-#: templates/operations/count_detail.html:27
-#: templates/operations/document_detail.html:54
+#: templates/operations/count_detail.html:28
+#: templates/operations/document_detail.html:57
 #: templates/operations/document_form.html:34
 #: templates/operations/document_print.html:32
 msgid "Tovar"
@@ -245,9 +250,9 @@ msgstr "Добавление и редактирование"
 #: templates/catalog/product_detail.html:3
 #: templates/catalog/product_list.html:3 templates/catalog/product_list.html:4
 #: templates/catalog/product_list.html:7 templates/landing/home.html:55
-#: templates/operations/document_detail.html:51
+#: templates/operations/document_detail.html:54
 #: templates/operations/document_form.html:23
-#: templates/reports/dashboard.html:100
+#: templates/reports/dashboard.html:113
 msgid "Tovarlar"
 msgstr "Товары"
 
@@ -310,7 +315,7 @@ msgstr "Инвентаризация"
 msgid "Sanoq o'tkazish"
 msgstr "Проведение пересчёта"
 
-#: apps/core/permissions.py:64 templates/operations/count_detail.html:55
+#: apps/core/permissions.py:64 templates/operations/count_detail.html:56
 msgid "Yakunlash"
 msgstr "Завершение"
 
@@ -331,6 +336,26 @@ msgstr "Сотрудники и роли"
 #: apps/core/permissions.py:77
 msgid "Boshqarish"
 msgstr "Управление"
+
+#: apps/core/views.py:58
+msgid "Ruxsat yo'q"
+msgstr "Нет доступа"
+
+#: apps/core/views.py:59
+msgid ""
+"Bu sahifa yoki amal uchun sizda ruxsat yo'q. Kerak bo'lsa, menejerga "
+"murojaat qiling."
+msgstr ""
+"У вас нет прав на эту страницу или действие. При необходимости обратитесь к "
+"менеджеру."
+
+#: apps/core/views.py:68
+msgid "Sahifa topilmadi"
+msgstr "Страница не найдена"
+
+#: apps/core/views.py:69
+msgid "Bunday sahifa yo'q yoki u o'chirilgan. Manzilni tekshiring."
+msgstr "Такой страницы нет или она удалена. Проверьте адрес."
 
 #: apps/inventory/models.py:40
 msgid "Ko'chirish (chiqdi)"
@@ -404,62 +429,72 @@ msgstr "Комментарий администратора"
 msgid "Rahmat! Arizangiz qabul qilindi, tez orada siz bilan bog'lanamiz."
 msgstr "Спасибо! Ваша заявка принята, мы скоро с вами свяжемся."
 
-#: apps/operations/forms.py:33 templates/operations/document_detail.html:41
+#: apps/operations/forms.py:40 templates/operations/document_detail.html:44
 msgid "Yetkazib beruvchi"
 msgstr "Поставщик"
 
-#: apps/operations/forms.py:33 templates/operations/document_detail.html:41
+#: apps/operations/forms.py:40 templates/operations/document_detail.html:44
 msgid "Mijoz / manzil"
 msgstr "Клиент / адрес"
 
-#: apps/operations/forms.py:112
+#: apps/operations/forms.py:119
 msgid "Kamida bitta qator kiriting."
 msgstr "Добавьте хотя бы одну строку."
 
-#: apps/operations/forms.py:143 apps/operations/forms.py:152
+#: apps/operations/forms.py:150 apps/operations/forms.py:159
 #, python-format
 msgid "Bu yacheyka «%(warehouse)s» omboriga tegishli emas."
 msgstr "Эта ячейка не относится к складу «%(warehouse)s»."
 
-#: apps/operations/forms.py:159
+#: apps/operations/forms.py:166
 msgid "Tovar olinadigan va qo'yiladigan joy bir xil bo'lmasin."
 msgstr "Ячейка отправления и ячейка назначения не должны совпадать."
 
-#: apps/operations/forms.py:175
+#: apps/operations/forms.py:186
+#, python-format
+msgid ""
+"%(location)s yacheykasida bo'sh qoldiq %(have)s (yana %(reserved)s boshqa "
+"chiqimlar uchun terilmoqda), siz %(need)s kiritdingiz."
+msgstr ""
+"В ячейке %(location)s свободно %(have)s (ещё %(reserved)s собирается для "
+"других расходов), а вы указали %(need)s."
+
+#: apps/operations/forms.py:191
 #, python-format
 msgid ""
 "%(location)s yacheykasida faqat %(have)s bor, siz %(need)s kiritdingiz."
 msgstr "В ячейке %(location)s есть только %(have)s, а вы указали %(need)s."
 
-#: apps/operations/forms.py:178
+#: apps/operations/forms.py:194
 #, python-format
 msgid "%(location)s yacheykasida bu tovar yo'q."
 msgstr "В ячейке %(location)s нет этого товара."
 
-#: apps/operations/forms.py:206
+#: apps/operations/forms.py:223
 msgid "Avval faylni tanlang."
 msgstr "Сначала выберите файл."
 
-#: apps/operations/forms.py:211
+#: apps/operations/forms.py:228
 msgid "Fayl hajmi 10 MB dan oshmasin."
 msgstr "Размер файла не должен превышать 10 МБ."
 
-#: apps/operations/forms.py:229 apps/operations/models.py:98
+#: apps/operations/forms.py:246 apps/operations/models.py:98
 #: apps/reports/views.py:117 templates/catalog/product_detail.html:26
 #: templates/inventory/_movements_table.html:6
 #: templates/inventory/stock_list.html:17
-#: templates/operations/count_detail.html:27
-#: templates/operations/document_detail.html:55
+#: templates/operations/count_detail.html:28
+#: templates/operations/document_detail.html:58
 #: templates/operations/document_form.html:35
 #: templates/operations/document_print.html:30
 msgid "Joy"
 msgstr "Ячейка"
 
-#: apps/operations/forms.py:231 templates/operations/count_detail.html:39
+#: apps/operations/forms.py:248 templates/operations/count_detail.html:40
 msgid "Sanalgan miqdor"
 msgstr "Подсчитанное количество"
 
-#: apps/operations/forms.py:234 templates/operations/count_detail.html:40
+#: apps/operations/forms.py:251 templates/operations/count_detail.html:22
+#: templates/operations/count_detail.html:41
 msgid "Miqdor manfiy bo'lishi mumkin emas."
 msgstr "Количество не может быть отрицательным."
 
@@ -492,13 +527,13 @@ msgstr "Номер"
 #: templates/inventory/stock_list.html:17
 #: templates/operations/count_detail.html:15
 #: templates/operations/count_list.html:12
-#: templates/operations/document_detail.html:37
+#: templates/operations/document_detail.html:40
 #: templates/operations/document_list.html:23
 #: templates/warehouses/location_list.html:20
 msgid "Ombor"
 msgstr "Склад"
 
-#: apps/operations/models.py:41 templates/operations/document_detail.html:39
+#: apps/operations/models.py:41 templates/operations/document_detail.html:42
 #: templates/operations/document_list.html:24
 msgid "Qaysi omborga"
 msgstr "На какой склад"
@@ -510,7 +545,7 @@ msgstr "Контрагент"
 #: apps/operations/models.py:91 apps/reports/views.py:117
 #: templates/catalog/product_detail.html:26
 #: templates/inventory/stock_list.html:17
-#: templates/operations/document_detail.html:57
+#: templates/operations/document_detail.html:60
 #: templates/operations/document_form.html:37
 #: templates/operations/document_print.html:32
 msgid "Miqdor"
@@ -543,107 +578,121 @@ msgstr "Зона"
 msgid "Bo'sh qolsa — butun ombor"
 msgstr "Если пусто — весь склад"
 
-#: apps/operations/services.py:27
-msgid "Hujjatda birorta ham qator yo'q."
-msgstr "В документе нет ни одной строки."
-
-#: apps/operations/services.py:32
+#: apps/operations/services.py:29
 #, python-format
-msgid "%(code)s joyi %(warehouse)s omboriga tegishli emas."
-msgstr "Ячейка %(code)s не относится к складу %(warehouse)s."
+msgid "«%(unit)s» o'lchovidagi tovar uchun miqdor butun son bo'lishi kerak."
+msgstr "Для товара в единице «%(unit)s» количество должно быть целым числом."
 
-#: apps/operations/services.py:38
-msgid "Ko'chirishda har bir qator uchun 'qaysi joyga' tanlanishi kerak."
-msgstr "При перемещении для каждой строки нужно выбрать «в какую ячейку»."
-
-#: apps/operations/services.py:42
+#: apps/operations/services.py:69
 #, python-format
-msgid "%(code)s joyi qabul qiluvchi omborga tegishli emas."
-msgstr "Ячейка %(code)s не относится к складу-получателю."
+msgid ""
+"%(product)s: %(location)s yacheykasida bo'sh qoldiq %(have)s (yana "
+"%(reserved)s boshqa chiqimlar uchun terilmoqda), kerak %(need)s."
+msgstr ""
+"%(product)s: в ячейке %(location)s свободно %(have)s (ещё %(reserved)s "
+"собирается для других расходов), нужно %(need)s."
 
-#: apps/operations/services.py:46
-msgid "Bir joydan o'sha joyning o'ziga ko'chirib bo'lmaydi."
-msgstr "Нельзя переместить товар в ту же ячейку."
-
-#: apps/operations/services.py:60 apps/operations/services.py:117
-msgid "Bu hujjatni tasdiqlab bo'lmaydi."
-msgstr "Этот документ нельзя подтвердить."
-
-#: apps/operations/services.py:80
-msgid "Bu hujjat uchun terishni boshlab bo'lmaydi."
-msgstr "Для этого документа нельзя начать сборку."
-
-#: apps/operations/services.py:86
+#: apps/operations/services.py:74
 #, python-format
 msgid ""
 "%(product)s: %(location)s yacheykasida faqat %(have)s bor, kerak %(need)s."
 msgstr ""
 "%(product)s: в ячейке %(location)s есть только %(have)s, нужно %(need)s."
 
-#: apps/operations/services.py:101
+#: apps/operations/services.py:91
+msgid "Hujjatda birorta ham qator yo'q."
+msgstr "В документе нет ни одной строки."
+
+#: apps/operations/services.py:98
+#, python-format
+msgid "%(code)s joyi %(warehouse)s omboriga tegishli emas."
+msgstr "Ячейка %(code)s не относится к складу %(warehouse)s."
+
+#: apps/operations/services.py:104
+msgid "Ko'chirishda har bir qator uchun 'qaysi joyga' tanlanishi kerak."
+msgstr "При перемещении для каждой строки нужно выбрать «в какую ячейку»."
+
+#: apps/operations/services.py:108
+#, python-format
+msgid "%(code)s joyi qabul qiluvchi omborga tegishli emas."
+msgstr "Ячейка %(code)s не относится к складу-получателю."
+
+#: apps/operations/services.py:112
+msgid "Bir joydan o'sha joyning o'ziga ko'chirib bo'lmaydi."
+msgstr "Нельзя переместить товар в ту же ячейку."
+
+#: apps/operations/services.py:126 apps/operations/services.py:179
+msgid "Bu hujjatni tasdiqlab bo'lmaydi."
+msgstr "Этот документ нельзя подтвердить."
+
+#: apps/operations/services.py:146
+msgid "Bu hujjat uchun terishni boshlab bo'lmaydi."
+msgstr "Для этого документа нельзя начать сборку."
+
+#: apps/operations/services.py:163
 msgid "Avval terishni boshlang."
 msgstr "Сначала начните сборку."
 
-#: apps/operations/services.py:154
+#: apps/operations/services.py:219
 msgid "Bajarilgan hujjatni bekor qilib bo'lmaydi."
 msgstr "Выполненный документ нельзя отменить."
 
-#: apps/operations/services.py:193
+#: apps/operations/services.py:258
 msgid "Bu sanoq allaqachon yakunlangan."
 msgstr "Этот пересчёт уже завершён."
 
-#: apps/operations/views.py:131
+#: apps/operations/views.py:146
 msgid "Hujjat saqlandi."
 msgstr "Документ сохранён."
 
-#: apps/operations/views.py:177
+#: apps/operations/views.py:198
 msgid "Hujjat bekor qilindi."
 msgstr "Документ отменён."
 
-#: apps/operations/views.py:190
+#: apps/operations/views.py:211
 msgid "Terish boshlandi. Tovar terilgach, «Jo'natildi» tugmasini bosing."
 msgstr "Сборка начата. Когда товар собран, нажмите «Отгружено»."
 
-#: apps/operations/views.py:191
+#: apps/operations/views.py:212
 msgid "Tovar jo'natildi, qoldiq kamaytirildi."
 msgstr "Товар отгружен, остаток уменьшен."
 
-#: apps/operations/views.py:193
+#: apps/operations/views.py:214
 msgid "Ko'chirish bajarildi, qoldiqlar yangilandi."
 msgstr "Перемещение выполнено, остатки обновлены."
 
-#: apps/operations/views.py:194
+#: apps/operations/views.py:215
 msgid "Kirim tasdiqlandi, qoldiq oshirildi."
 msgstr "Приход подтверждён, остаток увеличен."
 
-#: apps/operations/views.py:210
+#: apps/operations/views.py:231
 msgid "Fayl yuklandi."
 msgstr "Файл загружен."
 
-#: apps/operations/views.py:262 apps/operations/views.py:274
+#: apps/operations/views.py:283 apps/operations/views.py:295
 msgid "Yangi inventarizatsiya"
 msgstr "Новая инвентаризация"
 
-#: apps/operations/views.py:303
+#: apps/operations/views.py:324
 msgid "Inventarizatsiya yakunlandi, qoldiqlar tuzatildi."
 msgstr "Инвентаризация завершена, остатки скорректированы."
 
-#: apps/operations/views.py:322
+#: apps/operations/views.py:343
 msgid "Qator qo'shildi."
 msgstr "Строка добавлена."
 
-#: apps/operations/views.py:324
+#: apps/operations/views.py:345
 msgid "Qator ma'lumotlari noto'g'ri."
 msgstr "Неверные данные строки."
 
-#: apps/operations/views.py:334
+#: apps/operations/views.py:355
 #, python-format
 msgid ""
-"Hech narsa saqlanmadi: quyidagi qatorlarda miqdor noto'g'ri (manfiy yoki son"
-" emas): %(rows)s."
+"Hech narsa saqlanmadi: quyidagi qatorlarda miqdor noto'g'ri (manfiy, son "
+"emas yoki dona/qutida kasr son): %(rows)s."
 msgstr ""
-"Ничего не сохранено: в следующих строках неверное количество (отрицательное "
-"или не число): %(rows)s."
+"Ничего не сохранено: в следующих строках неверное количество (отрицательное,"
+" не число или дробное для штук/коробок): %(rows)s."
 
 #: apps/panel/forms.py:28
 msgid "Menejer logini"
@@ -715,13 +764,35 @@ msgstr "Сотрудник"
 msgid "Jami"
 msgstr "Итого"
 
-#: apps/warehouses/forms.py:20
+#: apps/warehouses/forms.py:39
+#, python-format
+msgid ""
+"Omborda hali tovar bor (%(items)s). Avval tovarlarni boshqa omborga "
+"ko'chiring, keyin nofaol qiling."
+msgstr ""
+"На складе ещё есть товар (%(items)s). Сначала переместите товар на другой "
+"склад, затем деактивируйте."
+
+#: apps/warehouses/forms.py:52
 msgid "Bunday nomli ombor bor."
 msgstr "Склад с таким названием уже есть."
 
-#: apps/warehouses/forms.py:38
+#: apps/warehouses/forms.py:70
 msgid "Bu omborda shunday kodli joy bor."
 msgstr "На этом складе уже есть ячейка с таким кодом."
+
+#: apps/warehouses/forms.py:77
+#, python-format
+msgid ""
+"Bu yacheykada hali tovar bor (%(items)s). Avval tovarlarni boshqa yacheykaga"
+" ko'chiring, keyin nofaol qiling."
+msgstr ""
+"В ячейке ещё есть товар (%(items)s). Сначала переместите его в другую "
+"ячейку, затем деактивируйте."
+
+#: apps/warehouses/forms.py:90
+msgid "Ichida tovar bor yacheykani boshqa omborga o'tkazib bo'lmaydi."
+msgstr "Ячейку с товаром нельзя перенести на другой склад."
 
 #: apps/warehouses/models.py:9 templates/warehouses/warehouse_list.html:15
 msgid "Manzil"
@@ -735,11 +806,11 @@ msgstr "Код"
 msgid "Joy (yacheyka)"
 msgstr "Ячейка"
 
-#: config/settings.py:147
+#: config/settings.py:148
 msgid "O'zbekcha"
 msgstr "O'zbekcha"
 
-#: config/settings.py:147
+#: config/settings.py:148
 msgid "Русский"
 msgstr "Русский"
 
@@ -748,6 +819,7 @@ msgid "Bu sahifaga kirish uchun ruxsatingiz yo'q."
 msgstr "У вас нет доступа к этой странице."
 
 #: templates/403.html:2 templates/404.html:2 templates/app_base.html:16
+#: templates/errors/app_error.html:11 templates/errors/panel_error.html:10
 #: templates/reports/dashboard.html:3 templates/reports/dashboard.html:4
 msgid "Bosh sahifa"
 msgstr "Главная"
@@ -772,7 +844,8 @@ msgstr "Обновите страницу и попробуйте ещё раз.
 msgid "Kirish sahifasi"
 msgstr "Страница входа"
 
-#: templates/403_csrf.html:9
+#: templates/403_csrf.html:9 templates/errors/app_error.html:12
+#: templates/errors/panel_error.html:11
 msgid "Orqaga"
 msgstr "Назад"
 
@@ -831,7 +904,7 @@ msgstr "Смена пароля"
 
 #: templates/accounts/password_change.html:11
 #: templates/accounts/role_form.html:25 templates/accounts/staff_form.html:22
-#: templates/form_page.html:14 templates/operations/count_detail.html:54
+#: templates/form_page.html:14 templates/operations/count_detail.html:55
 #: templates/operations/document_form.html:52
 #: templates/panel/company_form.html:12 templates/panel/lead_detail.html:28
 msgid "Saqlash"
@@ -929,6 +1002,10 @@ msgstr "Управление"
 msgid "Platforma admini"
 msgstr "Администратор платформы"
 
+#: templates/app_base.html:63
+msgid "Tizimdan chiqasizmi?"
+msgstr "Выйти из системы?"
+
 #: templates/app_base.html:70
 msgid "Menyu"
 msgstr "Меню"
@@ -982,7 +1059,7 @@ msgid "Omborda yo'q."
 msgstr "Нет на складе."
 
 #: templates/catalog/product_detail.html:38
-#: templates/reports/dashboard.html:77
+#: templates/reports/dashboard.html:90
 msgid "Oxirgi harakatlar"
 msgstr "Последние движения"
 
@@ -1375,7 +1452,7 @@ msgstr "Спасибо!"
 msgid "Bosh sahifaga"
 msgstr "На главную"
 
-#: templates/operations/_line_row.html:24
+#: templates/operations/_line_row.html:12
 msgid "O‘chirish"
 msgstr "Удалить"
 
@@ -1396,7 +1473,11 @@ msgstr "Открыл"
 msgid "Yakunlagan"
 msgstr "Завершил"
 
-#: templates/operations/count_detail.html:24
+#: templates/operations/count_detail.html:22
+msgid "Dona va qutida faqat butun son kiriting."
+msgstr "Для штук и коробок вводите только целое число."
+
+#: templates/operations/count_detail.html:25
 msgid ""
 "Har bir qatorga haqiqatda sanalgan miqdorni yozing. Sanalmagan qatorni bo'sh"
 " qoldiring — u o'zgarmaydi."
@@ -1404,34 +1485,34 @@ msgstr ""
 "Впишите в каждую строку фактически подсчитанное количество. Неподсчитанную "
 "строку оставьте пустой — она не изменится."
 
-#: templates/operations/count_detail.html:28
+#: templates/operations/count_detail.html:29
 msgid "Tizimda"
 msgstr "В системе"
 
-#: templates/operations/count_detail.html:28
+#: templates/operations/count_detail.html:29
 msgid "Sanaldi"
 msgstr "Подсчитано"
 
-#: templates/operations/count_detail.html:28
+#: templates/operations/count_detail.html:29
 msgid "Farq"
 msgstr "Разница"
 
-#: templates/operations/count_detail.html:48
+#: templates/operations/count_detail.html:49
 msgid ""
 "Bu joylarda tizim bo'yicha qoldiq yo'q. Topilgan tovarlarni pastdan "
 "qo'shing."
 msgstr ""
 "По системе в этих ячейках нет остатков. Добавьте найденные товары ниже."
 
-#: templates/operations/count_detail.html:55
+#: templates/operations/count_detail.html:56
 msgid "Yakunlaysizmi? Farqlar qoldiqqa yoziladi va buni qaytarib bo‘lmaydi."
 msgstr "Завершить? Расхождения будут записаны в остатки, отменить это нельзя."
 
-#: templates/operations/count_detail.html:64
+#: templates/operations/count_detail.html:65
 msgid "Tizimda yo'q tovar topildimi?"
 msgstr "Найден товар, которого нет в системе?"
 
-#: templates/operations/count_detail.html:68
+#: templates/operations/count_detail.html:69
 msgid "Qo'shish"
 msgstr "Добавить"
 
@@ -1483,39 +1564,47 @@ msgstr "Отгружено"
 msgid "Tasdiqlaysizmi? Qoldiq o‘zgaradi."
 msgstr "Подтвердить? Остатки изменятся."
 
-#: templates/operations/document_detail.html:43
+#: templates/operations/document_detail.html:36
+msgid ""
+"Hujjat saqlangan. Tasdiqlashni menejer yoki tasdiqlash huquqi bor xodim "
+"bajaradi."
+msgstr ""
+"Документ сохранён. Подтверждает менеджер или сотрудник с правом "
+"подтверждения."
+
+#: templates/operations/document_detail.html:46
 msgid "Yaratdi"
 msgstr "Создал"
 
-#: templates/operations/document_detail.html:44
+#: templates/operations/document_detail.html:47
 msgid "Bajardi"
 msgstr "Выполнил"
 
-#: templates/operations/document_detail.html:45
+#: templates/operations/document_detail.html:48
 msgid "Bekor qildi"
 msgstr "Отменил"
 
-#: templates/operations/document_detail.html:55
+#: templates/operations/document_detail.html:58
 #: templates/operations/document_form.html:35
 #: templates/operations/document_print.html:30
 msgid "Qayerdan"
 msgstr "Откуда"
 
-#: templates/operations/document_detail.html:56
+#: templates/operations/document_detail.html:59
 #: templates/operations/document_form.html:36
 #: templates/operations/document_print.html:31
 msgid "Qayerga"
 msgstr "Куда"
 
-#: templates/operations/document_detail.html:69
+#: templates/operations/document_detail.html:72
 msgid "Qatorlar yo'q."
 msgstr "Строк нет."
 
-#: templates/operations/document_detail.html:76
+#: templates/operations/document_detail.html:79
 msgid "Biriktirilgan fayllar"
 msgstr "Прикреплённые файлы"
 
-#: templates/operations/document_detail.html:77
+#: templates/operations/document_detail.html:80
 msgid ""
 "Nakladnoy, skan yoki boshqa hujjatlar. Fayllar bulutda (Amazon S3) xavfsiz "
 "saqlanadi."
@@ -1523,7 +1612,7 @@ msgstr ""
 "Накладная, скан или другие документы. Файлы надёжно хранятся в облаке "
 "(Amazon S3)."
 
-#: templates/operations/document_detail.html:90
+#: templates/operations/document_detail.html:93
 msgid "Yuklash"
 msgstr "Загрузить"
 
@@ -1794,96 +1883,108 @@ msgstr "Вам ещё не назначен ни один склад. Обрат
 msgid "E'tibor talab qiladi"
 msgstr "Требует внимания"
 
-#: templates/reports/dashboard.html:52
+#: templates/reports/dashboard.html:53
 msgid "Tasdiqlanmagan kirim"
 msgstr "Неподтверждённый приход"
 
-#: templates/reports/dashboard.html:53
-msgid "ko'rib chiqing"
-msgstr "посмотреть"
-
-#: templates/reports/dashboard.html:53 templates/reports/dashboard.html:58
-#: templates/reports/dashboard.html:63
+#: templates/reports/dashboard.html:54 templates/reports/dashboard.html:61
+#: templates/reports/dashboard.html:68 templates/reports/dashboard.html:75
 msgid "hammasi joyida"
 msgstr "всё в порядке"
 
-#: templates/reports/dashboard.html:57
+#: templates/reports/dashboard.html:54 templates/reports/dashboard.html:68
+msgid "ko'rib chiqing"
+msgstr "посмотреть"
+
+#: templates/reports/dashboard.html:54 templates/reports/dashboard.html:68
+msgid "tasdiqlash kutilmoqda"
+msgstr "ожидает подтверждения"
+
+#: templates/reports/dashboard.html:60
 msgid "Jo'natilmagan chiqim"
 msgstr "Неотгруженный расход"
 
-#: templates/reports/dashboard.html:58
+#: templates/reports/dashboard.html:61
 msgid "terish yoki jo'natish kerak"
 msgstr "нужно собрать или отгрузить"
 
-#: templates/reports/dashboard.html:62
+#: templates/reports/dashboard.html:67
+msgid "Tasdiqlanmagan ko'chirish"
+msgstr "Неподтверждённое перемещение"
+
+#: templates/reports/dashboard.html:74
 msgid "Ochiq sanoq"
 msgstr "Открытый пересчёт"
 
-#: templates/reports/dashboard.html:63
+#: templates/reports/dashboard.html:75
 msgid "yakunlash kerak"
 msgstr "нужно завершить"
 
-#: templates/reports/dashboard.html:67
+#: templates/reports/dashboard.html:75
+msgid "sanoqni to'ldiring"
+msgstr "заполните пересчёт"
+
+#: templates/reports/dashboard.html:80
 msgid "Kam qolgan tovar"
 msgstr "Товар на исходе"
 
-#: templates/reports/dashboard.html:68
+#: templates/reports/dashboard.html:81
 msgid "buyurtma berish kerak"
 msgstr "нужно заказать"
 
-#: templates/reports/dashboard.html:68
+#: templates/reports/dashboard.html:81
 msgid "zaxira yetarli"
 msgstr "запаса достаточно"
 
-#: templates/reports/dashboard.html:78
+#: templates/reports/dashboard.html:91
 msgid "hammasi"
 msgstr "все"
 
-#: templates/reports/dashboard.html:88
+#: templates/reports/dashboard.html:101
 msgid "Hali harakatlar yo'q."
 msgstr "Движений пока нет."
 
-#: templates/reports/dashboard.html:96
+#: templates/reports/dashboard.html:109
 msgid "Ombor holati"
 msgstr "Состояние склада"
 
-#: templates/reports/dashboard.html:100
+#: templates/reports/dashboard.html:113
 msgid "omborda"
 msgstr "на складе"
 
-#: templates/reports/dashboard.html:101
+#: templates/reports/dashboard.html:114
 msgid "Yacheykalar"
 msgstr "Ячейки"
 
-#: templates/reports/dashboard.html:101
+#: templates/reports/dashboard.html:114
 msgid "band"
 msgstr "занято"
 
-#: templates/reports/dashboard.html:109
+#: templates/reports/dashboard.html:122
 msgid "Eng ko'p jo'natilgan"
 msgstr "Чаще всего отгружали"
 
-#: templates/reports/dashboard.html:109
+#: templates/reports/dashboard.html:122
 msgid "shu oy"
 msgstr "за этот месяц"
 
-#: templates/reports/dashboard.html:117
+#: templates/reports/dashboard.html:130
 msgid "Bu oy hali jo'natma bo'lmagan."
 msgstr "В этом месяце отгрузок ещё не было."
 
-#: templates/reports/dashboard.html:126
+#: templates/reports/dashboard.html:139
 msgid "Oylik aylanma"
 msgstr "Оборот по месяцам"
 
-#: templates/reports/dashboard.html:127
+#: templates/reports/dashboard.html:140
 msgid "kirdi"
 msgstr "пришло"
 
-#: templates/reports/dashboard.html:127
+#: templates/reports/dashboard.html:140
 msgid "chiqdi"
 msgstr "ушло"
 
-#: templates/reports/dashboard.html:137
+#: templates/reports/dashboard.html:150
 #, python-format
 msgid "%(n)s ta amal"
 msgid_plural "%(n)s ta amal"

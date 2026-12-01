@@ -5,7 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, ListView, TemplateView, UpdateView
 
 from apps.accounts.models import Company
-from apps.core.mixins import PlatformAdminMixin
+from apps.core.mixins import PlatformAdminMixin, SafePaginationMixin
 from apps.landing.models import Lead
 
 from .forms import CompanyCreateForm, CompanyForm, LeadUpdateForm
@@ -29,7 +29,7 @@ class DashboardView(PlatformAdminMixin, TemplateView):
         return context
 
 
-class LeadListView(PlatformAdminMixin, ListView):
+class LeadListView(SafePaginationMixin, PlatformAdminMixin, ListView):
     model = Lead
     template_name = "panel/lead_list.html"
     context_object_name = "leads"
@@ -67,7 +67,7 @@ class LeadDetailView(PlatformAdminMixin, UpdateView):
         return super().form_valid(form)
 
 
-class CompanyListView(PlatformAdminMixin, ListView):
+class CompanyListView(SafePaginationMixin, PlatformAdminMixin, ListView):
     model = Company
     template_name = "panel/company_list.html"
     context_object_name = "companies"

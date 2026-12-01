@@ -165,3 +165,15 @@ class LoginPageSwitchTests(TestCase):
         response = client.post("/login/", {"username": "x", "password": "y"})
         self.assertEqual(response.status_code, 403)
         self.assertContains(response, "Sahifa eskirgan", status_code=403)
+
+
+class LogoutTests(TestCase):
+    def test_logout_returns_to_login_page_with_message(self):
+        from apps.core.testing import make_company
+
+        d = make_company()
+        self.client.force_login(d["manager"])
+        response = self.client.post("/logout/", follow=True)
+        self.assertEqual(response.request["PATH_INFO"], "/login/")
+        self.assertContains(response, "Tizimdan chiqdingiz")
+        self.assertFalse(response.context["user"].is_authenticated)

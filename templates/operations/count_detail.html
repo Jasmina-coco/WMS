@@ -19,7 +19,8 @@
   </dl>
 </div>
 
-<form method="post" class="card table-wrap" data-count-form novalidate>
+{% translate "Miqdor manfiy bo'lishi mumkin emas." as msg_negative %}{% translate "Dona va qutida faqat butun son kiriting." as msg_whole %}
+<form method="post" class="card table-wrap" data-count-form novalidate data-msg-negative="{{ msg_negative }}" data-msg-whole="{{ msg_whole }}">
   {% csrf_token %}
   {% if is_open %}<p class="muted small no-print">{% translate "Har bir qatorga haqiqatda sanalgan miqdorni yozing. Sanalmagan qatorni bo'sh qoldiring — u o'zgarmaydi." %}</p>{% endif %}
   <table>
@@ -36,7 +37,7 @@
         <td class="num">{{ line.system_quantity|qty }}</td>
         <td class="num" style="width:140px">
           {% if is_open %}
-            <input type="number" step="any" min="0" inputmode="decimal" name="counted_{{ line.pk }}" data-system="{{ line.system_quantity|qty }}" value="{% if line.counted_quantity is not None %}{{ line.counted_quantity|qty }}{% endif %}" aria-label="{% translate 'Sanalgan miqdor' %}">
+            <input type="number" step="any" min="0" inputmode="decimal" name="counted_{{ line.pk }}" data-system="{{ line.system_quantity|qty }}"{% if line.product.is_whole_unit %} data-whole="1"{% endif %} value="{% if line.counted_quantity is not None %}{{ line.counted_quantity|qty }}{% endif %}" aria-label="{% translate 'Sanalgan miqdor' %}">
             <div class="error small hidden" data-count-error>{% translate "Miqdor manfiy bo'lishi mumkin emas." %}</div>
           {% else %}{{ line.counted_quantity|qty|default:"—" }}{% endif %}
         </td>

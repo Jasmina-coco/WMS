@@ -47,22 +47,35 @@
 <h2 class="dh-title">{% translate "E'tibor talab qiladi" %}</h2>
 <section class="dh-tasks">
   {% with low=cards.3.value %}
-  <a class="dh-task{% if pending.receipts %} on{% endif %}" href="{% if user|can:'receipts.view' %}{% url 'operations:list' 'receipt' %}?status=draft{% else %}#{% endif %}">
+  {% if user|can:"receipts.view" %}
+  <a class="dh-task{% if pending.receipts %} on{% endif %}" href="{% url 'operations:list' 'receipt' %}?status=draft">
     <b>{{ pending.receipts }}</b>
     <span>{% translate "Tasdiqlanmagan kirim" %}</span>
-    <small>{% if pending.receipts %}{% translate "ko'rib chiqing" %} →{% else %}{% translate "hammasi joyida" %}{% endif %}</small>
+    <small>{% if not pending.receipts %}{% translate "hammasi joyida" %}{% elif user|can:"receipts.confirm" %}{% translate "ko'rib chiqing" %} →{% else %}{% translate "tasdiqlash kutilmoqda" %} →{% endif %}</small>
   </a>
-  <a class="dh-task{% if pending.shipments %} on{% endif %}" href="{% if user|can:'shipments.view' %}{% url 'operations:list' 'shipment' %}{% else %}#{% endif %}">
+  {% endif %}
+  {% if user|can:"shipments.view" %}
+  <a class="dh-task{% if pending.shipments %} on{% endif %}" href="{% url 'operations:list' 'shipment' %}">
     <b>{{ pending.shipments }}</b>
     <span>{% translate "Jo'natilmagan chiqim" %}</span>
     <small>{% if pending.shipments %}{% translate "terish yoki jo'natish kerak" %} →{% else %}{% translate "hammasi joyida" %}{% endif %}</small>
   </a>
-  <a class="dh-task{% if pending.counts %} on{% endif %}" href="{% if user|can:'counts.view' %}{% url 'operations:counts' %}{% else %}#{% endif %}">
+  {% endif %}
+  {% if user|can:"transfers.view" %}
+  <a class="dh-task{% if pending.transfers %} on{% endif %}" href="{% url 'operations:list' 'transfer' %}?status=draft">
+    <b>{{ pending.transfers }}</b>
+    <span>{% translate "Tasdiqlanmagan ko'chirish" %}</span>
+    <small>{% if not pending.transfers %}{% translate "hammasi joyida" %}{% elif user|can:"transfers.confirm" %}{% translate "ko'rib chiqing" %} →{% else %}{% translate "tasdiqlash kutilmoqda" %} →{% endif %}</small>
+  </a>
+  {% endif %}
+  {% if user|can:"counts.view" %}
+  <a class="dh-task{% if pending.counts %} on{% endif %}" href="{% url 'operations:counts' %}">
     <b>{{ pending.counts }}</b>
     <span>{% translate "Ochiq sanoq" %}</span>
-    <small>{% if pending.counts %}{% translate "yakunlash kerak" %} →{% else %}{% translate "hammasi joyida" %}{% endif %}</small>
+    <small>{% if not pending.counts %}{% translate "hammasi joyida" %}{% elif user|can:"counts.finish" %}{% translate "yakunlash kerak" %} →{% else %}{% translate "sanoqni to'ldiring" %} →{% endif %}</small>
   </a>
-  <a class="dh-task{% if low %} warn{% endif %}" href="{% if user|can:'reports.view' %}{% url 'reports:report' 'low' %}{% else %}#{% endif %}">
+  {% endif %}
+  <a class="dh-task{% if low %} warn{% endif %}" href="{% if user|can:'reports.view' %}{% url 'reports:report' 'low' %}{% elif user|can:'stock.view' %}{% url 'inventory:stock' %}{% else %}{% url 'reports:dashboard' %}{% endif %}">
     <b>{{ low }}</b>
     <span>{% translate "Kam qolgan tovar" %}</span>
     <small>{% if low %}{% translate "buyurtma berish kerak" %} →{% else %}{% translate "zaxira yetarli" %}{% endif %}</small>

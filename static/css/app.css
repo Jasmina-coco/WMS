@@ -342,7 +342,7 @@ table.plain td.num { width: 1%; white-space: nowrap; font-weight: 600; }
 
 .dh-title { font-size: 15px; margin: 0 0 10px; color: var(--muted); font-weight: 600; }
 
-.dh-tasks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+.dh-tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 22px; }
 .dh-task {
   display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px;
   padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text);
@@ -455,3 +455,16 @@ table.plain td.num { width: 1%; white-space: nowrap; font-weight: 600; }
   .card { box-shadow: none; border: 0; padding: 0; }
   body { background: #fff; }
 }
+
+/* Xato sahifalari (403/404) tizim ichida — menyu bilan */
+.error-page { max-width: 560px; margin: 40px auto; text-align: center; }
+.error-page .error-code { font-size: 56px; font-weight: 800; color: var(--primary); line-height: 1; margin-bottom: 8px; }
+.error-page .actions { justify-content: center; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+
+/* Hujjat qatorlari: tanlovlar to'liq ko'rinsin, xatolar alohida keng qatorda */
+.lines-table select { min-width: 240px; }
+.lines-table td.qty-cell { width: 130px; }
+.lines-table tr.line-errors td { padding-top: 0; border-top: 0; }
+.lines-table tr.line-errors .error { margin: 2px 0; }
+/* Keng jadval sahifani emas, faqat o'z kartasini aylantirsin */
+.stack > *, .form-grid > * { min-width: 0; }

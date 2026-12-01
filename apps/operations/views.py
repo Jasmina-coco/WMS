@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic import DetailView, ListView, TemplateView
 
-from apps.core.mixins import CompanyRequiredMixin
+from apps.core.mixins import CompanyRequiredMixin, SafePaginationMixin
 from apps.inventory.services import StockError
 
 from . import services
@@ -46,6 +46,21 @@ class DocumentKindMixin(CompanyRequiredMixin):
     def can(self, action):
         return self.request.user.has_wms_perm(f"{PERM_PREFIX[self.kind]}.{action}")
 
+    def can_cancel(self, document):
+        """
+        Bekor qilish huquqi bo'lgan xodim — qoralama va terilayotgan hujjatni;
+        hujjat muallifi — o'zi yaratgan qoralamani (xato kiritganini o'zi tuzata olsin).
+        """
+        if document.status not in ("draft", "picking"):
+            return False
+        if self.can("cancel"):
+            return True
+        return (
+            document.status == "draft"
+            and document.created_by_id == self.request.user.pk
+            and self.can("create")
+        )
+
     def documents(self):
         return Document.objects.for_company(self.request.company).filter(
             kind=self.kind, warehouse__in=self.request.user.allowed_warehouses()
@@ -58,7 +73,7 @@ class DocumentKindMixin(CompanyRequiredMixin):
         return context
 
 
-class DocumentListView(DocumentKindMixin, ListView):
+class DocumentListView(SafePaginationMixin, DocumentKindMixin, ListView):
     template_name = "operations/document_list.html"
     context_object_name = "documents"
     paginate_by = 30
@@ -152,7 +167,10 @@ class DocumentDetailView(DocumentKindMixin, DetailView):
         context["can_upload"] = self.can("create") and self.object.status != "cancelled"
         context["can_edit"] = self.object.is_editable and self.can("create")
         context["can_confirm"] = self.object.status in ("draft", "picking") and self.can("confirm")
-        context["can_cancel"] = self.object.status in ("draft", "picking") and self.can("cancel")
+        context["can_cancel"] = self.can_cancel(self.object)
+        context["awaits_approval"] = (
+            self.object.status == "draft" and not self.can("confirm") and self.can("create")
+        )
         return context
 
 
@@ -166,11 +184,14 @@ class DocumentActionView(DocumentKindMixin, View):
     """Tasdiqlash / terish / jo'natish / bekor qilish — faqat POST."""
 
     def dispatch(self, request, *args, **kwargs):
-        self.action = "cancel" if kwargs["action"] == "cancel" else "confirm"
+        # Bekor qilishda aniq huquq hujjatni ko'rgandan keyin tekshiriladi (muallif ham mumkin)
+        self.action = "view" if kwargs["action"] == "cancel" else "confirm"
         return super().dispatch(request, *args, **kwargs)
 
     def post(self, request, kind, pk, action):
         document = get_object_or_404(self.documents(), pk=pk)
+        if action == "cancel" and not self.can_cancel(document):
+            raise PermissionDenied
         try:
             if action == "cancel":
                 services.cancel(document, request.user)
@@ -244,7 +265,7 @@ class CountMixin(CompanyRequiredMixin):
         )
 
 
-class CountListView(CountMixin, ListView):
+class CountListView(SafePaginationMixin, CountMixin, ListView):
     template_name = "operations/count_list.html"
     context_object_name = "counts"
     paginate_by = 30
@@ -332,7 +353,7 @@ class CountDetailView(CountMixin, DetailView):
                     request,
                     _(
                         "Hech narsa saqlanmadi: quyidagi qatorlarda miqdor noto'g'ri "
-                        "(manfiy yoki son emas): %(rows)s."
+                        "(manfiy, son emas yoki dona/qutida kasr son): %(rows)s."
                     )
                     % {"rows": ", ".join(bad)},
                 )
@@ -358,7 +379,7 @@ class CountDetailView(CountMixin, DetailView):
                     value = Decimal(raw)
                 except InvalidOperation:
                     value = Decimal("-1")
-                if not value.is_finite() or value < 0:
+                if not value.is_finite() or value < 0 or not line.product.accepts_quantity(value):
                     bad.append(f"{line.location.code} — {line.product.name}")
                     continue
             if value != line.counted_quantity:

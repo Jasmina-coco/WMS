@@ -2,7 +2,7 @@ from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, ListView, UpdateView
 
-from apps.core.mixins import CompanyScopedMixin
+from apps.core.mixins import CompanyScopedMixin, SafePaginationMixin
 
 from .forms import LocationForm, WarehouseForm
 from .models import Location, Warehouse
@@ -35,7 +35,7 @@ class WarehouseUpdateView(WarehouseFormMixin, UpdateView):
     pass
 
 
-class LocationListView(CompanyScopedMixin, ListView):
+class LocationListView(SafePaginationMixin, CompanyScopedMixin, ListView):
     model = Location
     permission = "warehouses.view"
     template_name = "warehouses/location_list.html"

@@ -1,0 +1,14 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+{% block title %}{{ code }} — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="card error-page">
+  <div class="error-code">{{ code }}</div>
+  <h1>{{ heading }}</h1>
+  <p class="muted">{{ text }}</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="{% url 'panel:dashboard' %}">{% translate "Bosh sahifa" %}</a>
+    <a class="btn" href="javascript:history.back()">{% translate "Orqaga" %}</a>
+  </div>
+</div>
+{% endblock %}

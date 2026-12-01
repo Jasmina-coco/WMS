@@ -73,6 +73,8 @@ function setupLineFormset() {
     const button = event.target.closest("[data-remove-line]");
     if (!button) return;
     const row = button.closest("tr");
+    const errorRow = row.nextElementSibling;
+    if (errorRow && errorRow.classList.contains("line-errors")) errorRow.classList.add("hidden");
     const deleteBox = row.querySelector('input[name$="-DELETE"]');
     const idInput = row.querySelector('input[name$="-id"]');
     if (idInput && idInput.value) {
@@ -118,27 +120,32 @@ function setupLocationFilter() {
   if (!source || !table) return;
   const dest = document.getElementById("id_dest_warehouse");
 
-  const filterSelect = (select, warehouseId) => {
-    let current = select.selectedOptions[0];
+  // keep=true: sahifa ochilganda server qaytargan tanlov o'chirilmaydi —
+  // foydalanuvchi xatoni ko'rib, o'zi tuzatadi. Ombor almashtirilsa, tozalanadi.
+  const filterSelect = (select, warehouseId, keep) => {
+    const current = select.selectedOptions[0];
     select.querySelectorAll("option[data-warehouse]").forEach((option) => {
       const match = !warehouseId || option.dataset.warehouse === warehouseId;
-      option.hidden = !match;
-      option.disabled = !match;
+      const show = match || (keep && option === current);
+      option.hidden = !show;
+      option.disabled = !show;
     });
     if (current && current.disabled) select.value = "";
   };
 
-  const apply = (root = document) => {
-    root.querySelectorAll('select[name$="-location"]').forEach((select) => filterSelect(select, source.value));
+  const apply = (root = document, keep = false) => {
+    root.querySelectorAll('select[name$="-location"]').forEach((select) =>
+      filterSelect(select, source.value, keep)
+    );
     root.querySelectorAll('select[name$="-to_location"]').forEach((select) =>
-      filterSelect(select, dest ? dest.value : source.value)
+      filterSelect(select, dest ? dest.value : source.value, keep)
     );
   };
 
   source.addEventListener("change", () => apply());
   dest?.addEventListener("change", () => apply());
   document.addEventListener("lines:added", (event) => apply(event.detail));
-  apply();
+  apply(document, true);
 }
 
 // Inventarizatsiya: "Farq" ustuni yozish paytida yangilanadi, manfiy son
@@ -157,10 +164,16 @@ function setupCountForm() {
     const cell = row.querySelector("[data-diff]");
     const error = row.querySelector("[data-count-error]");
     const raw = input.value.trim().replace(",", ".");
-    const invalid = input.validity.badInput || (raw !== "" && (isNaN(Number(raw)) || Number(raw) < 0));
+    const number = Number(raw);
+    const negative = input.validity.badInput || (raw !== "" && (isNaN(number) || number < 0));
+    const fraction = !negative && raw !== "" && input.dataset.whole && !Number.isInteger(number);
+    const invalid = negative || fraction;
 
     input.classList.toggle("invalid", invalid);
-    error?.classList.toggle("hidden", !invalid);
+    if (error) {
+      error.textContent = fraction ? form.dataset.msgWhole : form.dataset.msgNegative;
+      error.classList.toggle("hidden", !invalid);
+    }
     if (!cell) return invalid;
     cell.classList.remove("plus", "minus");
     if (raw === "" || invalid) {

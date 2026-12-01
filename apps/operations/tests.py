@@ -277,7 +277,158 @@ class CountFormTests(TestCase):
     def test_valid_count_is_saved(self):
         self.client.post(
             f"/app/docs/counts/{self.count.pk}/",
-            {"action": "save", f"counted_{self.line.pk}": "4.5"},
+            {"action": "save", f"counted_{self.line.pk}": "4"},
         )
         self.line.refresh_from_db()
-        self.assertEqual(self.line.counted_quantity, Decimal("4.5"))
+        self.assertEqual(self.line.counted_quantity, Decimal("4"))
+
+    def test_fraction_rejected_for_piece_product(self):
+        response = self.client.post(
+            f"/app/docs/counts/{self.count.pk}/",
+            {"action": "save", f"counted_{self.line.pk}": "4.5"},
+            follow=True,
+        )
+        self.assertContains(response, "Hech narsa saqlanmadi")
+        self.line.refresh_from_db()
+        self.assertIsNone(self.line.counted_quantity)
+
+
+class ReportRound2Tests(TestCase):
+    """Ikkinchi test hisobotidagi xatolar qaytmasligi uchun."""
+
+    def setUp(self):
+        self.d = make_company()
+        self.user = self.d["manager"]
+        self.client.force_login(self.user)
+        self.d["product"].unit = "kg"
+        self.d["product"].save()
+        change_stock(
+            product=self.d["product"],
+            location=self.d["loc_a"],
+            delta=77,
+            reason="receipt",
+            user=self.user,
+        )
+
+    def shipment(self, quantity):
+        doc = Document.objects.create(
+            company=self.d["company"],
+            kind="shipment",
+            warehouse=self.d["warehouse"],
+            created_by=self.user,
+        )
+        DocumentLine.objects.create(
+            company=self.d["company"],
+            document=doc,
+            product=self.d["product"],
+            location=self.d["loc_a"],
+            quantity=Decimal(quantity),
+        )
+        return doc
+
+    def test_picking_reserves_stock_for_second_shipment(self):
+        first, second = self.shipment("70"), self.shipment("70")
+        services.confirm(first, self.user)
+        with self.assertRaises(StockError) as error:
+            services.confirm(second, self.user)
+        self.assertIn("terilmoqda", str(error.exception))
+        second.refresh_from_db()
+        self.assertEqual(second.status, "draft")
+
+    def test_whole_units_reject_fractions(self):
+        piece = self.d["product"].__class__.objects.create(
+            company=self.d["company"], sku="P-2", name="Baton", unit="pcs"
+        )
+        self.assertFalse(piece.accepts_quantity(Decimal("0.5")))
+        self.assertTrue(piece.accepts_quantity(Decimal("2")))
+        self.assertTrue(self.d["product"].accepts_quantity(Decimal("0.5")))
+
+    def test_location_with_stock_cannot_be_deactivated(self):
+        from apps.warehouses.forms import LocationForm
+
+        loc = self.d["loc_a"]
+        form = LocationForm(
+            data={"warehouse": loc.warehouse_id, "zone": "", "code": loc.code},
+            instance=loc,
+            company=self.d["company"],
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("is_active", form.errors)
+
+    def test_inactive_location_not_offered_for_receipt(self):
+        self.d["loc_b"].is_active = False
+        self.d["loc_b"].save()
+        page = self.client.get("/app/docs/receipt/new/")
+        self.assertNotContains(page, f'value="{self.d["loc_b"].pk}"')
+
+    def test_dashboard_used_locations_never_exceed_total(self):
+        self.d["loc_a"].__class__.objects.filter(pk=self.d["loc_a"].pk).update(is_active=False)
+        from apps.reports.dashboard import summary_cards
+
+        cards = {
+            c["key"]: c for c in summary_cards(self.d["company"], self.user.allowed_warehouses())
+        }
+        self.assertLessEqual(cards["locations"]["sub"], cards["locations"]["value"])
+
+    def test_author_can_cancel_own_draft_without_cancel_permission(self):
+        from apps.core.testing import make_worker
+
+        worker = make_worker(self.d, ["transfers.view", "transfers.create"], username="ombor_bobur")
+        doc = Document.objects.create(
+            company=self.d["company"],
+            kind="transfer",
+            warehouse=self.d["warehouse"],
+            dest_warehouse=self.d["warehouse"],
+            created_by=worker,
+        )
+        self.client.force_login(worker)
+        page = self.client.get(f"/app/docs/transfer/{doc.pk}/")
+        self.assertContains(page, f"/app/docs/transfer/{doc.pk}/cancel/")
+        self.client.post(f"/app/docs/transfer/{doc.pk}/cancel/")
+        doc.refresh_from_db()
+        self.assertEqual(doc.status, "cancelled")
+
+    def test_other_users_draft_needs_cancel_permission(self):
+        from apps.core.testing import make_worker
+
+        worker = make_worker(
+            self.d, ["transfers.view", "transfers.create"], username="ombor_sardor"
+        )
+        doc = Document.objects.create(
+            company=self.d["company"],
+            kind="transfer",
+            warehouse=self.d["warehouse"],
+            dest_warehouse=self.d["warehouse"],
+            created_by=self.user,
+        )
+        self.client.force_login(worker)
+        response = self.client.post(f"/app/docs/transfer/{doc.pk}/cancel/")
+        self.assertEqual(response.status_code, 403)
+        self.assertContains(response, "Ruxsat yo", status_code=403)
+
+    def test_bad_page_number_shows_nearest_page(self):
+        self.assertEqual(self.client.get("/app/stock/?page=999").status_code, 200)
+        self.assertEqual(self.client.get("/app/stock/?page=abc").status_code, 200)
+
+    def test_long_note_is_limited(self):
+        response = self.client.post(
+            "/app/docs/receipt/new/",
+            {
+                "warehouse": self.d["warehouse"].pk,
+                "partner": "X",
+                "note": "a" * 5000,
+                "lines-TOTAL_FORMS": "1",
+                "lines-INITIAL_FORMS": "0",
+                "lines-MIN_NUM_FORMS": "0",
+                "lines-MAX_NUM_FORMS": "1000",
+                "lines-0-product": self.d["product"].pk,
+                "lines-0-location": self.d["loc_a"].pk,
+                "lines-0-quantity": "1",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Document.objects.filter(kind="receipt").exists())
+
+    def test_movements_show_warehouse(self):
+        page = self.client.get("/app/stock/movements/")
+        self.assertContains(page, f"{self.d['warehouse'].name} / <strong>A-01</strong>")

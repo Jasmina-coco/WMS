@@ -74,7 +74,8 @@ def summary_cards(company, warehouses):
 
     locations = Location.objects.filter(warehouse__in=warehouses, is_active=True)
     locations_total = locations.count()
-    locations_used = stock.values("location").distinct().count()
+    # Ikkala son ham bitta to'plamdan (faol yacheykalar) — band jamidan oshib ketmasin
+    locations_used = stock.filter(location__is_active=True).values("location").distinct().count()
 
     low = queries.low_stock(company, warehouses).count()
     healthy = products_total - low
@@ -184,6 +185,7 @@ def pending(company, warehouses):
     documents = Document.objects.for_company(company).filter(warehouse__in=warehouses)
     return {
         "receipts": documents.filter(kind="receipt", status="draft").count(),
+        "transfers": documents.filter(kind="transfer", status="draft").count(),
         "shipments": documents.filter(kind="shipment", status__in=["draft", "picking"]).count(),
         "counts": StockCount.objects.for_company(company)
         .filter(warehouse__in=warehouses, status="open")

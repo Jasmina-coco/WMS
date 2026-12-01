@@ -6,7 +6,11 @@ Har bir amal bitta tranzaksiyada: biror qatorda qoldiq yetmasa,
 oldingi qatorlarda qilingan o'zgarishlar ham bekor bo'ladi.
 """
 
+from collections import defaultdict
+from decimal import Decimal
+
 from django.db import transaction
+from django.db.models import Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -14,11 +18,71 @@ from apps.core.formatting import qty_with_unit
 from apps.inventory.models import Stock, StockMovement
 from apps.inventory.services import StockError, change_stock
 
-from .models import Document, StockCount, StockCountLine
+from .models import Document, DocumentLine, StockCount, StockCountLine
 
 Kind = Document.Kind
 Status = Document.Status
 Reason = StockMovement.Reason
+
+
+def whole_unit_error(product):
+    return _("«%(unit)s» o'lchovidagi tovar uchun miqdor butun son bo'lishi kerak.") % {
+        "unit": product.get_unit_display()
+    }
+
+
+def reserved_quantity(product, location, exclude_document=None):
+    """Terilayotgan (hali jo'natilmagan) chiqimlar shu yacheykadan band qilgan miqdor."""
+    lines = DocumentLine.objects.filter(
+        document__kind=Kind.SHIPMENT,
+        document__status=Status.PICKING,
+        product=product,
+        location=location,
+    )
+    if exclude_document is not None:
+        lines = lines.exclude(document=exclude_document)
+    return lines.aggregate(total=Sum("quantity"))["total"] or Decimal("0")
+
+
+def available_quantity(product, location, exclude_document=None):
+    """Bo'sh qoldiq = yacheykadagi qoldiq − terilayotgan chiqimlar uchun band qilingani."""
+    stock = Stock.objects.filter(product=product, location=location).first()
+    on_hand = stock.quantity if stock else Decimal("0")
+    return on_hand - reserved_quantity(product, location, exclude_document)
+
+
+def _require_available(document, lines):
+    """Bir xil tovar va joy bir necha qatorda bo'lsa, ularning yig'indisi tekshiriladi."""
+    needed = defaultdict(Decimal)
+    sample = {}
+    for line in lines:
+        key = (line.product_id, line.location_id)
+        needed[key] += line.quantity
+        sample[key] = line
+    for key, quantity in needed.items():
+        line = sample[key]
+        available = available_quantity(line.product, line.location, exclude_document=document)
+        if quantity > available:
+            reserved = reserved_quantity(line.product, line.location, exclude_document=document)
+            if reserved > 0:
+                message = _(
+                    "%(product)s: %(location)s yacheykasida bo'sh qoldiq %(have)s "
+                    "(yana %(reserved)s boshqa chiqimlar uchun terilmoqda), kerak %(need)s."
+                )
+            else:
+                message = _(
+                    "%(product)s: %(location)s yacheykasida faqat %(have)s bor, kerak %(need)s."
+                )
+            raise StockError(
+                message
+                % {
+                    "product": line.product.name,
+                    "location": line.location.code,
+                    "have": qty_with_unit(max(available, Decimal("0")), line.product),
+                    "reserved": qty_with_unit(reserved, line.product),
+                    "need": qty_with_unit(quantity, line.product),
+                }
+            )
 
 
 def _check_lines(document):
@@ -27,6 +91,8 @@ def _check_lines(document):
         raise StockError(_("Hujjatda birorta ham qator yo'q."))
 
     for line in lines:
+        if not line.product.accepts_quantity(line.quantity):
+            raise StockError(f"{line.product.name}: {whole_unit_error(line.product)}")
         if line.location.warehouse_id != document.warehouse_id:
             raise StockError(
                 _("%(code)s joyi %(warehouse)s omboriga tegishli emas.")
@@ -78,19 +144,15 @@ def start_picking(document, user):
     """
     if document.kind != Kind.SHIPMENT or document.status != Status.DRAFT:
         raise StockError(_("Bu hujjat uchun terishni boshlab bo'lmaydi."))
-    for line in _check_lines(document):
-        stock = Stock.objects.filter(product=line.product, location=line.location).first()
-        available = stock.quantity if stock else 0
-        if available < line.quantity:
-            raise StockError(
-                _("%(product)s: %(location)s yacheykasida faqat %(have)s bor, kerak %(need)s.")
-                % {
-                    "product": line.product.name,
-                    "location": line.location.code,
-                    "have": qty_with_unit(available, line.product),
-                    "need": qty_with_unit(line.quantity, line.product),
-                }
-            )
+    lines = _check_lines(document)
+    # Qatorlarni qulflaymiz: ikki chiqim bir vaqtda o'sha qoldiqni band qilolmasin
+    list(
+        Stock.objects.select_for_update().filter(
+            product_id__in={line.product_id for line in lines},
+            location_id__in={line.location_id for line in lines},
+        )
+    )
+    _require_available(document, lines)
     document.status = Status.PICKING
     document.save(update_fields=["status", "updated_at"])
 
@@ -115,7 +177,10 @@ def ship(document, user):
 def confirm_transfer(document, user):
     if document.kind != Kind.TRANSFER or document.status != Status.DRAFT:
         raise StockError(_("Bu hujjatni tasdiqlab bo'lmaydi."))
-    for line in _check_lines(document):
+    lines = _check_lines(document)
+    # Terilayotgan chiqimlar uchun band qilingan tovarni ko'chirib yubormaymiz
+    _require_available(document, lines)
+    for line in lines:
         change_stock(
             product=line.product,
             location=line.location,
