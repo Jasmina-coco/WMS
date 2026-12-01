@@ -14,9 +14,16 @@ from .models import Role, User
 
 
 class LoginView(auth_views.LoginView):
+    """
+    Kirgan foydalanuvchini avtomatik ichkariga yo'naltirmaymiz: aks holda bir
+    akkauntda turgan odam (masalan, menejer) boshqa akkauntga (masalan,
+    platforma admini) kira olmay qolardi. Sahifa kim kirganini ko'rsatadi va
+    chiqish yoki boshqa login bilan kirish imkonini beradi.
+    """
+
     template_name = "accounts/login.html"
     authentication_form = LoginForm
-    redirect_authenticated_user = True
+    redirect_authenticated_user = False
 
 
 @login_required

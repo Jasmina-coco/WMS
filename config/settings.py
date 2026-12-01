@@ -125,6 +125,8 @@ DATABASES = {
 AUTH_USER_MODEL = "accounts.User"
 # Login katta-kichik harfga qaramaydi: "Jasmina" va "jasmina" — bitta foydalanuvchi
 AUTHENTICATION_BACKENDS = ["apps.accounts.backends.CaseInsensitiveModelBackend"]
+# Eskirgan forma uchun tushunarli sahifa (texnik "CSRF" xatosi o'rniga)
+CSRF_FAILURE_VIEW = "apps.core.views.csrf_failure"
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "accounts:after_login"
 LOGOUT_REDIRECT_URL = "landing:home"

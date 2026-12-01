@@ -145,3 +145,23 @@ class CaseInsensitiveLoginTests(TestCase):
         )
         self.assertFalse(form.is_valid())
         self.assertIn("username", form.errors)
+
+
+class LoginPageSwitchTests(TestCase):
+    def test_signed_in_user_can_reach_login_page_to_switch_account(self):
+        from apps.core.testing import make_company
+
+        d = make_company()
+        self.client.force_login(d["manager"])
+        response = self.client.get("/login/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, d["manager"].username)
+        self.assertContains(response, 'name="username"')
+
+    def test_stale_form_shows_friendly_page(self):
+        from django.test import Client
+
+        client = Client(enforce_csrf_checks=True)
+        response = client.post("/login/", {"username": "x", "password": "y"})
+        self.assertEqual(response.status_code, 403)
+        self.assertContains(response, "Sahifa eskirgan", status_code=403)

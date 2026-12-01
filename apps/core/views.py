@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import connection
 from django.http import JsonResponse
+from django.shortcuts import render
 
 
 def health(request):
@@ -24,3 +25,11 @@ def health(request):
         },
         status=status,
     )
+
+
+def csrf_failure(request, reason=""):
+    """
+    Forma eskirganda (sahifa uzoq ochiq turgan yoki boshqa oynada tizimga
+    kirilgan bo'lsa) texnik "CSRF" xatosi o'rniga tushunarli sahifa.
+    """
+    return render(request, "403_csrf.html", status=403)

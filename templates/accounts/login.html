@@ -7,9 +7,23 @@
     <a class="brand" href="{% url 'landing:home' %}">{{ SITE_NAME }}</a>
     <h1>{% translate "Tizimga kirish" %}</h1>
     {% include "_messages.html" %}
+    {% if user.is_authenticated %}
+    <div class="note-box">
+      <p>{% blocktranslate with name=user.display_name login=user.username %}Siz hozir <b>{{ name }}</b> ({{ login }}) sifatida kirgansiz.{% endblocktranslate %}</p>
+      <div class="actions">
+        <a class="btn btn-primary btn-sm" href="{% url 'accounts:after_login' %}">{% translate "Davom etish" %}</a>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'accounts:login' %}">
+          <button class="btn btn-sm" type="submit">{% translate "Chiqish" %}</button>
+        </form>
+      </div>
+      <p class="muted small">{% translate "Boshqa akkaunt bilan kirish uchun pastdagi formani to'ldiring." %}</p>
+    </div>
+    {% endif %}
     <form method="post" novalidate>
       {% csrf_token %}
-      {% if form.errors %}<div class="form-errors">{% translate "Login yoki parol noto'g'ri." %}</div>{% endif %}
+      {% if form.errors %}<div class="form-errors">{% translate "Login yoki parol noto'g'ri. Parolda katta-kichik harf farq qiladi." %}</div>{% endif %}
       {% for field in form %}{% include "_field.html" %}{% endfor %}
       <input type="hidden" name="next" value="{{ next }}">
       <button class="btn btn-primary" type="submit" style="width:100%">{% translate "Kirish" %}</button>

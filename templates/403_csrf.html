@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Sahifa eskirgan" %} — {{ SITE_NAME }}{% endblock %}
+{% block body %}<div class="auth"><div class="card">
+  <h1>{% translate "Sahifa eskirgan" %}</h1>
+  <p>{% translate "Forma uzoq vaqt ochiq turgani yoki boshqa oynada tizimga kirilgani (chiqilgani) uchun bu amal bajarilmadi. Hech narsa yo'qolmadi." %}</p>
+  <p>{% translate "Sahifani yangilab, qaytadan urinib ko'ring." %}</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="{% url 'accounts:login' %}">{% translate "Kirish sahifasi" %}</a>
+    <a class="btn" href="javascript:history.back()">{% translate "Orqaga" %}</a>
+  </div>
+</div></div>{% endblock %}

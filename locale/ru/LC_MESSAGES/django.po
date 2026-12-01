@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 19:08+0500\n"
+"POT-Creation-Date: 2026-12-01 19:45+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -77,11 +77,11 @@ msgstr "Сотрудник работает только на отмеченны
 msgid "Belgi olib tashlansa, xodim tizimga kira olmaydi."
 msgstr "Если снять отметку, сотрудник не сможет войти в систему."
 
-#: apps/accounts/forms.py:69 apps/accounts/forms.py:78 apps/panel/forms.py:34
+#: apps/accounts/forms.py:69 apps/accounts/forms.py:88 apps/panel/forms.py:34
 msgid "Bu login band."
 msgstr "Этот логин занят."
 
-#: apps/accounts/forms.py:84
+#: apps/accounts/forms.py:79 apps/accounts/forms.py:94
 msgid "Yangi xodim uchun parol kiriting."
 msgstr "Введите пароль для нового сотрудника."
 
@@ -136,11 +136,11 @@ msgstr "Роль"
 msgid "Omborlar"
 msgstr "Склады"
 
-#: apps/accounts/views.py:35
+#: apps/accounts/views.py:42
 msgid "Parol o'zgartirildi."
 msgstr "Пароль изменён."
 
-#: apps/accounts/views.py:102 apps/operations/views.py:345
+#: apps/accounts/views.py:109 apps/operations/views.py:340
 msgid "Saqlandi."
 msgstr "Сохранено."
 
@@ -592,51 +592,51 @@ msgstr "Выполненный документ нельзя отменить."
 msgid "Bu sanoq allaqachon yakunlangan."
 msgstr "Этот пересчёт уже завершён."
 
-#: apps/operations/views.py:135
+#: apps/operations/views.py:131
 msgid "Hujjat saqlandi."
 msgstr "Документ сохранён."
 
-#: apps/operations/views.py:181
+#: apps/operations/views.py:177
 msgid "Hujjat bekor qilindi."
 msgstr "Документ отменён."
 
-#: apps/operations/views.py:195
+#: apps/operations/views.py:190
 msgid "Terish boshlandi. Tovar terilgach, «Jo'natildi» tugmasini bosing."
 msgstr "Сборка начата. Когда товар собран, нажмите «Отгружено»."
 
-#: apps/operations/views.py:196
+#: apps/operations/views.py:191
 msgid "Tovar jo'natildi, qoldiq kamaytirildi."
 msgstr "Товар отгружен, остаток уменьшен."
 
-#: apps/operations/views.py:198
+#: apps/operations/views.py:193
 msgid "Ko'chirish bajarildi, qoldiqlar yangilandi."
 msgstr "Перемещение выполнено, остатки обновлены."
 
-#: apps/operations/views.py:199
+#: apps/operations/views.py:194
 msgid "Kirim tasdiqlandi, qoldiq oshirildi."
 msgstr "Приход подтверждён, остаток увеличен."
 
-#: apps/operations/views.py:215
+#: apps/operations/views.py:210
 msgid "Fayl yuklandi."
 msgstr "Файл загружен."
 
-#: apps/operations/views.py:267 apps/operations/views.py:279
+#: apps/operations/views.py:262 apps/operations/views.py:274
 msgid "Yangi inventarizatsiya"
 msgstr "Новая инвентаризация"
 
-#: apps/operations/views.py:308
+#: apps/operations/views.py:303
 msgid "Inventarizatsiya yakunlandi, qoldiqlar tuzatildi."
 msgstr "Инвентаризация завершена, остатки скорректированы."
 
-#: apps/operations/views.py:327
+#: apps/operations/views.py:322
 msgid "Qator qo'shildi."
 msgstr "Строка добавлена."
 
-#: apps/operations/views.py:329
+#: apps/operations/views.py:324
 msgid "Qator ma'lumotlari noto'g'ri."
 msgstr "Неверные данные строки."
 
-#: apps/operations/views.py:339
+#: apps/operations/views.py:334
 #, python-format
 msgid ""
 "Hech narsa saqlanmadi: quyidagi qatorlarda miqdor noto'g'ri (manfiy yoki son"
@@ -735,11 +735,11 @@ msgstr "Код"
 msgid "Joy (yacheyka)"
 msgstr "Ячейка"
 
-#: config/settings.py:145
+#: config/settings.py:147
 msgid "O'zbekcha"
 msgstr "O'zbekcha"
 
-#: config/settings.py:145
+#: config/settings.py:147
 msgid "Русский"
 msgstr "Русский"
 
@@ -752,6 +752,30 @@ msgstr "У вас нет доступа к этой странице."
 msgid "Bosh sahifa"
 msgstr "Главная"
 
+#: templates/403_csrf.html:2 templates/403_csrf.html:4
+msgid "Sahifa eskirgan"
+msgstr "Страница устарела"
+
+#: templates/403_csrf.html:5
+msgid ""
+"Forma uzoq vaqt ochiq turgani yoki boshqa oynada tizimga kirilgani "
+"(chiqilgani) uchun bu amal bajarilmadi. Hech narsa yo'qolmadi."
+msgstr ""
+"Действие не выполнено: форма была долго открыта или в другой вкладке "
+"выполнен вход (выход). Ничего не потеряно."
+
+#: templates/403_csrf.html:6
+msgid "Sahifani yangilab, qaytadan urinib ko'ring."
+msgstr "Обновите страницу и попробуйте ещё раз."
+
+#: templates/403_csrf.html:8
+msgid "Kirish sahifasi"
+msgstr "Страница входа"
+
+#: templates/403_csrf.html:9
+msgid "Orqaga"
+msgstr "Назад"
+
 #: templates/404.html:2
 msgid "Sahifa topilmadi."
 msgstr "Страница не найдена."
@@ -761,7 +785,7 @@ msgstr "Страница не найдена."
 msgid "%(n)s / %(total)s-sahifa"
 msgstr "Страница %(n)s из %(total)s"
 
-#: templates/accounts/login.html:3 templates/accounts/login.html:15
+#: templates/accounts/login.html:3 templates/accounts/login.html:29
 #: templates/landing/home.html:27
 msgid "Kirish"
 msgstr "Войти"
@@ -771,14 +795,31 @@ msgid "Tizimga kirish"
 msgstr "Вход в систему"
 
 #: templates/accounts/login.html:12
-msgid "Login yoki parol noto'g'ri."
-msgstr "Неверный логин или пароль."
+#, python-format
+msgid "Siz hozir <b>%(name)s</b> (%(login)s) sifatida kirgansiz."
+msgstr "Вы сейчас вошли как <b>%(name)s</b> (%(login)s)."
 
-#: templates/accounts/login.html:17
+#: templates/accounts/login.html:14
+msgid "Davom etish"
+msgstr "Продолжить"
+
+#: templates/accounts/login.html:18 templates/app_base.html:63
+msgid "Chiqish"
+msgstr "Выйти"
+
+#: templates/accounts/login.html:21
+msgid "Boshqa akkaunt bilan kirish uchun pastdagi formani to'ldiring."
+msgstr "Чтобы войти под другим аккаунтом, заполните форму ниже."
+
+#: templates/accounts/login.html:26
+msgid "Login yoki parol noto'g'ri. Parolda katta-kichik harf farq qiladi."
+msgstr "Неверный логин или пароль. В пароле учитывается регистр букв."
+
+#: templates/accounts/login.html:31
 msgid "Akkauntingiz yo'qmi?"
 msgstr "Нет аккаунта?"
 
-#: templates/accounts/login.html:17
+#: templates/accounts/login.html:31
 msgid "Ariza qoldiring"
 msgstr "Оставьте заявку"
 
@@ -887,10 +928,6 @@ msgstr "Управление"
 #: templates/app_base.html:61
 msgid "Platforma admini"
 msgstr "Администратор платформы"
-
-#: templates/app_base.html:63
-msgid "Chiqish"
-msgstr "Выйти"
 
 #: templates/app_base.html:70
 msgid "Menyu"
@@ -1897,6 +1934,9 @@ msgstr "Добавить склад"
 #: templates/warehouses/warehouse_list.html:25
 msgid "Hali ombor yo'q."
 msgstr "Складов пока нет."
+
+#~ msgid "Login yoki parol noto'g'ri."
+#~ msgstr "Неверный логин или пароль."
 
 #~ msgid "Bajarildi."
 #~ msgstr "Выполнено."
