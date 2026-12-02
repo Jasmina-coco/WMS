@@ -5,11 +5,11 @@
 {% block content %}
 <div class="page-head"><h1>{% translate "Qoldiqlar" %}</h1></div>
 <form class="filters" method="get">
-  <select name="warehouse">
+  <select name="warehouse" aria-label="{% translate "Ombor" %}">
     <option value="">{% translate "Barcha omborlar" %}</option>
     {% for w in warehouses %}<option value="{{ w.pk }}" {% if request.GET.warehouse == w.pk|stringformat:"s" %}selected{% endif %}>{{ w.name }}</option>{% endfor %}
   </select>
-  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Tovar, SKU yoki joy kodi' %}">
+  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Tovar, SKU yoki joy kodi' %}" aria-label="{% translate 'Tovar, SKU yoki joy kodi' %}">
   <button class="btn" type="submit">{% translate "Qidirish" %}</button>
 </form>
 <div class="card table-wrap">

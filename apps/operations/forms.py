@@ -67,6 +67,19 @@ class LineForm(TidyFormMixin, forms.ModelForm):
             "quantity": QuantityInput,
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Jadvalda maydon yonida <label> yo'q — ekran o'quvchi dasturlar uchun nom beramiz
+        labels = {
+            "product": _("Tovar"),
+            "location": _("Joy"),
+            "to_location": _("Qayerga"),
+            "quantity": _("Miqdor"),
+        }
+        for name, label in labels.items():
+            if name in self.fields:
+                self.fields[name].widget.attrs["aria-label"] = label
+
 
 class BaseLineFormSet(BaseInlineFormSet):
     """
@@ -220,6 +233,9 @@ class AttachmentForm(forms.ModelForm):
     class Meta:
         model = Attachment
         fields = ["file"]
+        widgets = {
+            "file": forms.ClearableFileInput(attrs={"aria-label": _("Biriktiriladigan fayl")})
+        }
         error_messages = {"file": {"required": _("Avval faylni tanlang.")}}
 
     def clean_file(self):
@@ -237,6 +253,15 @@ class StockCountForm(TidyFormMixin, forms.ModelForm):
     class Meta:
         model = StockCount
         fields = ["warehouse", "zone"]
+
+    def clean(self):
+        cleaned = super().clean()
+        warehouse = cleaned.get("warehouse")
+        if warehouse:
+            existing = services.overlapping_open_count(warehouse, cleaned.get("zone"))
+            if existing:
+                raise forms.ValidationError(services.open_count_error(existing))
+        return cleaned
 
 
 class CountExtraLineForm(TidyFormMixin, forms.Form):

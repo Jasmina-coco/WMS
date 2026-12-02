@@ -285,13 +285,17 @@ class CountCreateView(CountMixin, TemplateView):
     def post(self, request):
         form = StockCountForm(request.POST, user=request.user)
         if form.is_valid():
-            count = services.open_count(
-                company=request.company,
-                warehouse=form.cleaned_data["warehouse"],
-                zone=form.cleaned_data["zone"],
-                user=request.user,
-            )
-            return redirect("operations:count_detail", pk=count.pk)
+            try:
+                count = services.open_count(
+                    company=request.company,
+                    warehouse=form.cleaned_data["warehouse"],
+                    zone=form.cleaned_data["zone"],
+                    user=request.user,
+                )
+            except StockError as error:
+                form.add_error(None, str(error))
+            else:
+                return redirect("operations:count_detail", pk=count.pk)
         return self.render_to_response({"form": form, "title": _("Yangi inventarizatsiya")})
 
 

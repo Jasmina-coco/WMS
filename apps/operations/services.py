@@ -10,7 +10,7 @@ from collections import defaultdict
 from decimal import Decimal
 
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -225,9 +225,33 @@ def cancel(document, user):
 # --- Inventarizatsiya ---
 
 
+def overlapping_open_count(warehouse, zone):
+    """
+    Shu ombor (va zona) uchun allaqachon ochiq sanoq. Butun ombor sanog'i har
+    qanday zona sanog'i bilan ustma-ust tushadi — bir tovar ikki marta sanalmasin.
+    """
+    zone = (zone or "").strip()
+    counts = StockCount.objects.filter(warehouse=warehouse, status=StockCount.Status.OPEN)
+    if zone:
+        counts = counts.filter(Q(zone="") | Q(zone__iexact=zone))
+    return counts.order_by("created_at").first()
+
+
+def open_count_error(existing):
+    return _("Bu ombor uchun %(number)s sanog'i hali ochiq. Avval uni yakunlang.") % {
+        "number": existing.number
+    }
+
+
 @transaction.atomic
 def open_count(*, company, warehouse, zone, user):
     """Sanoq ochiladi va shu paytdagi tizim qoldig'i qatorlarga ko'chiriladi."""
+    # Ikki kishi bir vaqtda bosganda ham faqat bittasi ochilsin
+    type(warehouse).objects.select_for_update().filter(pk=warehouse.pk).first()
+    existing = overlapping_open_count(warehouse, zone)
+    if existing:
+        raise StockError(open_count_error(existing))
+
     count = StockCount.objects.create(
         company=company, warehouse=warehouse, zone=zone.strip(), created_by=user
     )

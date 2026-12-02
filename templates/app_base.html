@@ -5,7 +5,7 @@
 {% include "_icons.html" %}
 {% with url_name=request.resolver_match.url_name ns=request.resolver_match.namespace %}
 <div class="app">
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
     <a class="brand" href="{% url 'accounts:after_login' %}">
       <span class="brand-mark">{% include "_icon.html" with name="warehouse" %}</span>
       <span><b>{{ SITE_NAME }}</b><small>{% block brand_sub %}{{ request.company.name }}{% endblock %}</small></span>
@@ -56,6 +56,8 @@
     {% endblock %}
     </nav>
 
+    {# Telefonda yuqori paneldagi til tugmasi sig'maydi — menyu ichida ko'rsatiladi #}
+    <div class="sidebar-lang">{% include "_lang_switch.html" %}</div>
     <div class="sidebar-user">
       <span class="avatar">{{ user.display_name|first|upper }}</span>
       <span class="who"><b>{{ user.display_name }}</b><small>{% if user.is_superuser %}{% translate "Platforma admini" %}{% elif user.is_manager %}{% translate "Menejer" %}{% else %}{{ user.role|default:"" }}{% endif %}</small></span>
@@ -64,12 +66,17 @@
       </form>
     </div>
   </aside>
+  <div class="sidebar-backdrop" data-close-menu hidden></div>
 
   <div class="main">
     <header class="topbar">
-      <button type="button" class="icon-btn menu-toggle" aria-label="{% translate 'Menyu' %}">{% include "_icon.html" with name="menu" %}</button>
+      <button type="button" class="icon-btn menu-toggle" aria-label="{% translate 'Menyu' %}" aria-controls="sidebar" aria-expanded="false">{% include "_icon.html" with name="menu" %}</button>
       <div class="topbar-title">
-        <b>{% block top_title %}{{ request.company.name }}{% endblock %}</b>
+        {# Sahifa sarlavhasi (h1) kontentda — bu yerda faqat qayerdaligingiz ko'rsatiladi #}
+        <nav class="crumbs" aria-label="{% translate 'Joylashuv' %}">
+          {% nav_section as section %}{% if section %}<span>{{ section }}</span><span class="sep" aria-hidden="true">›</span>{% endif %}
+          <span aria-current="page">{% block top_title %}{{ request.company.name }}{% endblock %}</span>
+        </nav>
         <small>{% block top_sub %}{% if request.company %}{{ request.company.name }}{% else %}{% translate "Omborlarni boshqarish tizimi" %}{% endif %}{% endblock %}</small>
       </div>
       {% block top_search %}

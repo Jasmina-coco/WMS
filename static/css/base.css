@@ -18,7 +18,8 @@
   --brand-2: #0b3f7d;
   --success: #0f9d6b;
   --success-soft: #e4f7ef;
-  --warning: #d97706;
+  /* Oq fonda o'qiladigan to'q sariq (kontrast 5:1) */
+  --warning: #b45309;
   --warning-soft: #fff4e2;
   --danger: #e0344f;
   --danger-soft: #fdebee;
@@ -203,4 +204,7 @@ input.invalid, select.invalid { border-color: var(--danger, #c53030); box-shadow
 .notice { padding: 11px 14px; border-radius: 8px; background: var(--primary-soft); color: var(--primary-dark); }
 
 /* Uzun so'z yoki bo'sh joysiz matn kartadan chiqib ketmasin */
-.card, .meta dd, td, .notice, .messages li { overflow-wrap: anywhere; }
+.card, .meta dd, .notice, .messages li { overflow-wrap: anywhere; }
+/* Jadvalda so'z harfma-harf bo'linib ketmasin: tor ekranda jadval yonga suriladi */
+table { overflow-wrap: normal; }
+td { overflow-wrap: break-word; }

@@ -17,20 +17,35 @@ function t(key, fallback) {
   return document.body.dataset[key] || fallback;
 }
 
-// Telefonda chap menyuni ochish/yopish
+// Telefonda chap menyuni ochish/yopish: tugma, fon (backdrop) yoki Esc bilan
 function setupMobileMenu() {
   const toggle = document.querySelector(".menu-toggle");
   const sidebar = document.querySelector(".sidebar");
+  const backdrop = document.querySelector(".sidebar-backdrop");
   if (!toggle || !sidebar) return;
 
-  toggle.addEventListener("click", (event) => {
-    event.stopPropagation();
-    sidebar.classList.toggle("open");
-  });
-  document.addEventListener("click", (event) => {
-    if (sidebar.classList.contains("open") && !sidebar.contains(event.target)) {
-      sidebar.classList.remove("open");
+  const setOpen = (open) => {
+    sidebar.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    document.body.classList.toggle("menu-open", open);
+    if (backdrop) backdrop.hidden = !open;
+    if (open) {
+      const first = sidebar.querySelector(".nav-link");
+      if (first) first.focus();
     }
+  };
+
+  toggle.addEventListener("click", () => setOpen(!sidebar.classList.contains("open")));
+  if (backdrop) backdrop.addEventListener("click", () => setOpen(false));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && sidebar.classList.contains("open")) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  // Ekran kengaysa (telefonni yon tomonga burish) menyu holati tozalansin
+  window.matchMedia("(min-width: 901px)").addEventListener("change", (event) => {
+    if (event.matches) setOpen(false);
   });
 }
 

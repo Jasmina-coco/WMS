@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django import template
+from django.utils.translation import gettext_lazy as _
 
 from apps.core.formatting import plain_qty
 
@@ -58,3 +59,32 @@ def nav(context, url, label, icon, match="", namespace="", kind="", badge=None):
         or (kind and context.get("kind") == kind)
     )
     return {"url": url, "label": label, "icon": icon, "active": active, "badge": badge}
+
+
+# Yuqori paneldagi "yo'l" (breadcrumb) uchun bo'lim nomi — chap menyudagi guruh bilan bir xil
+SECTION_BY_NAMESPACE = {
+    "operations": _("Operatsiyalar"),
+    "inventory": _("Ombor"),
+    "catalog": _("Ombor"),
+    "warehouses": _("Ombor"),
+}
+SECTION_BY_URL_NAME = {
+    "report": _("Tahlil"),
+    "report_default": _("Tahlil"),
+    "staff": _("Boshqaruv"),
+    "staff_create": _("Boshqaruv"),
+    "staff_edit": _("Boshqaruv"),
+    "roles": _("Boshqaruv"),
+    "role_create": _("Boshqaruv"),
+    "role_edit": _("Boshqaruv"),
+}
+
+
+@register.simple_tag(takes_context=True)
+def nav_section(context):
+    resolved = getattr(context.get("request"), "resolver_match", None)
+    if resolved is None:
+        return ""
+    return SECTION_BY_URL_NAME.get(resolved.url_name) or SECTION_BY_NAMESPACE.get(
+        resolved.namespace, ""
+    )

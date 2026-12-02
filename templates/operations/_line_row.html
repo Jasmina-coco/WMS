@@ -1,13 +1,13 @@
 {% load i18n %}
 <tr class="{% if line.DELETE.value %}hidden{% endif %}">
-  <td>
+  <td data-label="{% translate 'Tovar' %}">
     {% for hidden in line.hidden_fields %}{{ hidden }}{% endfor %}
     {{ line.product }}
   </td>
-  <td>{{ line.location }}</td>
-  {% if line.to_location %}<td>{{ line.to_location }}</td>{% endif %}
-  <td class="qty-cell">{{ line.quantity }}</td>
-  <td>
+  <td data-label="{% if line.to_location %}{% translate 'Qayerdan' %}{% else %}{% translate 'Joy' %}{% endif %}">{{ line.location }}</td>
+  {% if line.to_location %}<td data-label="{% translate 'Qayerga' %}">{{ line.to_location }}</td>{% endif %}
+  <td class="qty-cell" data-label="{% translate 'Miqdor' %}">{{ line.quantity }}</td>
+  <td class="remove-cell">
     <span class="hidden">{{ line.DELETE }}</span>
     <button type="button" class="btn btn-sm btn-danger" data-remove-line title="{% translate 'O‘chirish' %}" aria-label="{% translate 'O‘chirish' %}">&times;</button>
   </td>

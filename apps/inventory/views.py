@@ -44,8 +44,10 @@ class MovementListView(SafePaginationMixin, PermissionMixin, ListView):
     paginate_by = 50
 
     def get_queryset(self):
+        # company bo'yicha filtr (company, created_at) indeksini ishga tushiradi
         qs = StockMovement.objects.filter(
-            location__warehouse__in=self.request.user.allowed_warehouses()
+            company=self.request.company,
+            location__warehouse__in=self.request.user.allowed_warehouses(),
         ).select_related("product", "location__warehouse", "created_by")
         reason = self.request.GET.get("reason")
         if reason:

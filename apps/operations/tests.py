@@ -8,7 +8,7 @@ from apps.inventory.services import StockError, change_stock, quantity_at
 from apps.warehouses.models import Location, Warehouse
 
 from . import services
-from .models import Document, DocumentLine
+from .models import Document, DocumentLine, StockCount
 
 
 class StockServiceTests(TestCase):
@@ -432,3 +432,54 @@ class ReportRound2Tests(TestCase):
     def test_movements_show_warehouse(self):
         page = self.client.get("/app/stock/movements/")
         self.assertContains(page, f"{self.d['warehouse'].name} / <strong>A-01</strong>")
+
+
+class ReviewRound3Tests(TestCase):
+    def setUp(self):
+        self.d = make_company()
+        self.client.force_login(self.d["manager"])
+
+    def open(self, zone=""):
+        return services.open_count(
+            company=self.d["company"],
+            warehouse=self.d["warehouse"],
+            zone=zone,
+            user=self.d["manager"],
+        )
+
+    def test_second_open_count_for_same_warehouse_is_blocked(self):
+        first = self.open()
+        response = self.client.post(
+            "/app/docs/counts/new/", {"warehouse": self.d["warehouse"].pk, "zone": ""}
+        )
+        self.assertContains(response, first.number)
+        self.assertEqual(StockCount.objects.filter(status="open").count(), 1)
+
+    def test_zone_count_overlaps_with_whole_warehouse_count(self):
+        self.open(zone="A")
+        with self.assertRaises(StockError):
+            self.open(zone="")
+        with self.assertRaises(StockError):
+            self.open(zone="a")
+
+    def test_different_zones_can_be_counted_in_parallel(self):
+        self.open(zone="A")
+        self.open(zone="B")
+        self.assertEqual(StockCount.objects.filter(status="open").count(), 2)
+
+    def test_finished_count_allows_new_one(self):
+        first = self.open()
+        services.finish_count(first, self.d["manager"])
+        self.open()
+
+    def test_security_headers_and_breadcrumb(self):
+        response = self.client.get("/app/docs/counts/")
+        self.assertIn("script-src 'self'", response["Content-Security-Policy"])
+        self.assertContains(response, 'class="crumbs"')
+        self.assertContains(response, "Operatsiyalar")
+        self.assertNotContains(response, "onclick=")
+
+    def test_line_fields_have_accessible_names(self):
+        response = self.client.get("/app/docs/receipt/new/")
+        self.assertContains(response, 'aria-label="Tovar"')
+        self.assertContains(response, 'aria-label="Miqdor"')

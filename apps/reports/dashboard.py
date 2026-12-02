@@ -5,7 +5,7 @@ Har bir blok alohida funksiya — view'da faqat ularni yig'ib shablonga beramiz.
 Hamma hisoblar bazada (COUNT, SUM) bajariladi, Python'da sikl bilan sanalmaydi.
 """
 
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from django.db.models import Count, F, Q, Sum
@@ -26,6 +26,20 @@ def percent_change(today, yesterday):
     return round((today - yesterday) / yesterday * 100)
 
 
+def day_start(day):
+    """
+    Kun boshlanishi (mahalliy vaqt). Filtrlarda `created_at__date=...` o'rniga
+    vaqt oralig'i ishlatiladi — shunda baza (company, created_at) indeksidan foydalanadi.
+    """
+    return timezone.make_aware(datetime.combine(day, time.min))
+
+
+def day_range(start, end=None):
+    """[start, end) kunlar oralig'i; end berilmasa — faqat start kuni."""
+    end = end or start + timedelta(days=1)
+    return day_start(start), day_start(end)
+
+
 def share(part, total):
     return round(part / total * 100) if total else 0
 
@@ -37,13 +51,15 @@ def daily_kpis(company, warehouses):
     done = Document.objects.for_company(company).filter(
         warehouse__in=warehouses, status=Document.Status.DONE
     )
-    movements = StockMovement.objects.filter(location__warehouse__in=warehouses)
+    movements = StockMovement.objects.filter(company=company, location__warehouse__in=warehouses)
 
     def docs(kind, day):
-        return done.filter(kind=kind, confirmed_at__date=day).count()
+        start, end = day_range(day)
+        return done.filter(kind=kind, confirmed_at__gte=start, confirmed_at__lt=end).count()
 
     def moves(day):
-        return movements.filter(created_at__date=day).count()
+        start, end = day_range(day)
+        return movements.filter(created_at__gte=start, created_at__lt=end).count()
 
     open_docs = (
         Document.objects.for_company(company)
@@ -122,12 +138,13 @@ def monthly_flow(company, warehouses, months=3):
     periods.reverse()
 
     movements = StockMovement.objects.filter(
-        company=company, location__warehouse__in=warehouses, created_at__date__gte=periods[0]
+        company=company, location__warehouse__in=warehouses, created_at__gte=day_start(periods[0])
     )
     rows = []
     for start in periods:
         end = (start + timedelta(days=32)).replace(day=1)
-        month = movements.filter(created_at__date__gte=start, created_at__date__lt=end)
+        month_start, month_end = day_range(start, end)
+        month = movements.filter(created_at__gte=month_start, created_at__lt=month_end)
         totals = month.aggregate(
             incoming=Sum("quantity", filter=Q(reason="receipt")),
             outgoing=Sum("quantity", filter=Q(reason="shipment")),
@@ -172,7 +189,7 @@ def top_products(company, warehouses, limit=3):
             company=company,
             location__warehouse__in=warehouses,
             reason="shipment",
-            created_at__date__gte=start,
+            created_at__gte=day_start(start),
         )
         .values("product__id", "product__name", "product__sku", "product__unit")
         .annotate(shipped=-Sum("quantity"), operations=Count("id"))

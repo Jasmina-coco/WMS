@@ -11,8 +11,8 @@
   </div>
 </div>
 <form class="filters" method="get">
-  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Nomi, SKU yoki shtrix-kod' %}">
-  <select name="category">
+  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Nomi, SKU yoki shtrix-kod' %}" aria-label="{% translate 'Nomi, SKU yoki shtrix-kod' %}">
+  <select name="category" aria-label="{% translate "Kategoriya" %}">
     <option value="">{% translate "Barcha kategoriyalar" %}</option>
     {% for c in categories %}<option value="{{ c.pk }}" {% if request.GET.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
   </select>
