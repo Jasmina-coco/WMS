@@ -90,16 +90,6 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: web image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          target: web
-          build-args: APP_VERSION=${{ github.sha }}
-          push: true
-          tags: ${{ steps.vars.outputs.prefix }}/wms-web:${{ github.sha }},${{ steps.vars.outputs.prefix }}/wms-web:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
       - name: nginx image
         uses: docker/build-push-action@v6
         with:
@@ -114,6 +104,19 @@ jobs:
           context: deploy/autoscaler
           push: true
           tags: ${{ steps.vars.outputs.prefix }}/wms-autoscaler:${{ github.sha }},${{ steps.vars.outputs.prefix }}/wms-autoscaler:latest
+      # Tartib muhim: serverdagi agent faqat wms-web:latest o'zgarishini kuzatadi va o'sha
+      # paytdagi nginx:latest ni oladi. Web oxirida yuklansa, nginx doim tayyor bo'ladi —
+      # aks holda yangi sahifalar eski nginx dagi yo'q CSS/JS fayllarni so'raydi (404).
+      - name: web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: web
+          build-args: APP_VERSION=${{ github.sha }}
+          push: true
+          tags: ${{ steps.vars.outputs.prefix }}/wms-web:${{ github.sha }},${{ steps.vars.outputs.prefix }}/wms-web:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
   verify:
     # Server yangi versiyani o'rnatib, ishlayotganini tasdiqlaguncha kutamiz
