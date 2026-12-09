@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django import template
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.formatting import plain_qty
@@ -38,7 +39,10 @@ def query_with(context, **kwargs):
     """Filtrlarni saqlagan holda sahifa raqamini almashtirish uchun."""
     params = context["request"].GET.copy()
     for key, value in kwargs.items():
-        params[key] = value
+        if value in ("", None):
+            params.pop(key, None)
+        else:
+            params[key] = value
     return params.urlencode()
 
 
@@ -87,4 +91,42 @@ def nav_section(context):
         return ""
     return SECTION_BY_URL_NAME.get(resolved.url_name) or SECTION_BY_NAMESPACE.get(
         resolved.namespace, ""
+    )
+
+
+@register.simple_tag(takes_context=True)
+def sort_th(context, key, label, first="asc", css=""):
+    """
+    Saralanadigan ustun sarlavhasi: ustun nomini bosish — saralash, yana bosish —
+    teskari tartib. Strelka faqat tanlangan ustunda ko'rinadi.
+    View SortableMixin ishlatmasa (kontekstda `sort` yo'q) oddiy sarlavha chiqadi.
+
+        {% sort_th "date" _("Sana") first="desc" %}
+    """
+    css_attr = format_html(' class="{}"', css) if css else ""
+    if "sort" not in context:
+        return format_html("<th{}>{}</th>", css_attr, label)
+    current = context.get("sort") or ""
+    active = current.lstrip("-") == key
+    if active:
+        descending = current.startswith("-")
+        next_sort = key if descending else f"-{key}"
+        aria = "descending" if descending else "ascending"
+        arrow = format_html(
+            '<span class="lt-arrow" aria-hidden="true">{}</span>', "↓" if descending else "↑"
+        )
+    else:
+        next_sort = f"-{key}" if first == "desc" else key
+        aria, arrow = "none", ""
+    params = context["request"].GET.copy()
+    params["sort"] = next_sort
+    params.pop("page", None)
+    return format_html(
+        '<th{} aria-sort="{}"><a class="lt-sort{}" href="?{}">{}{}</a></th>',
+        css_attr,
+        aria,
+        " on" if active else "",
+        params.urlencode(),
+        label,
+        arrow,
     )

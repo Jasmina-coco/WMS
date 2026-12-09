@@ -512,3 +512,37 @@ table.plain td.num { width: 1%; white-space: nowrap; font-weight: 600; }
   .lines-table tr.line-errors { display: block; padding-top: 0; }
   .lines-table tr.line-errors td { padding: 0; }
 }
+
+
+/* ===== Ro'yxat jadvallari (A variant): toza, yengil ===== */
+/* Barcha nomlar "lt-" bilan boshlanadi — loyihadagi boshqa uslublar bilan to'qnashmasin */
+table.lt th {
+  background: none; text-transform: none; letter-spacing: 0;
+  font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap;
+}
+table.lt td { padding-top: 12px; padding-bottom: 12px; }
+table.lt tbody tr:hover { background: #f8fafd; }
+.lt-sort { color: inherit; }
+.lt-sort:hover { color: var(--text); text-decoration: none; }
+.lt-sort.on { color: var(--text); }
+.lt-arrow { margin-left: 4px; color: var(--primary); }
+.lt-no { font-weight: 600; }
+
+/* Holat: rangli nuqta + matn */
+.lt-status { display: inline-flex; align-items: center; gap: 7px; }
+.lt-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #a0aabb; flex: none; }
+.lt-draft::before, .lt-open::before { background: var(--primary); }
+.lt-picking::before { background: var(--warning); }
+.lt-done::before, .lt-finished::before { background: var(--success); }
+.lt-cancelled::before { background: var(--danger); }
+
+/* Holat yorliqlari kartaning tepasida */
+.lt-tabs { display: flex; gap: 22px; padding: 0 20px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.lt-tabs a {
+  display: inline-flex; align-items: center; gap: 6px; padding: 13px 0 11px;
+  color: var(--muted); font-size: 14px; font-weight: 500; white-space: nowrap;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.lt-tabs a:hover { color: var(--text); text-decoration: none; }
+.lt-tabs a.on { color: var(--text); border-bottom-color: var(--primary); }
+.lt-tabs span { font-size: 12.5px; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }

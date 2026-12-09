@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% load i18n %}
+{% load i18n wms %}
 {% block top_title %}{{ kind_label }}{% endblock %}
 {% block title %}{{ kind_label }} — {{ SITE_NAME }}{% endblock %}
 {% block content %}
@@ -8,34 +8,40 @@
   {% if can_create %}<a class="btn btn-primary" href="{% url 'operations:create' kind %}">+ {% translate "Yangi hujjat" %}</a>{% endif %}
 </div>
 <form class="filters" method="get">
-  <select name="status" aria-label="{% translate "Holat" %}">
-    <option value="">{% translate "Barcha holatlar" %}</option>
-    {% for value, label in statuses %}
-      {% if value != "picking" or kind == "shipment" %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endif %}
-    {% endfor %}
-  </select>
+  {% if request.GET.status %}<input type="hidden" name="status" value="{{ request.GET.status }}">{% endif %}
+  {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
   <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Raqam yoki kontragent' %}" aria-label="{% translate 'Raqam yoki kontragent' %}">
   <button class="btn" type="submit">{% translate "Qidirish" %}</button>
 </form>
 <div class="card table-wrap">
-  <table>
+  {# Holat bo'yicha filtr: kartaning tepasidagi yorliqlar, har birida nechta hujjat borligi #}
+  <nav class="lt-tabs" aria-label="{% translate 'Holat' %}">
+    <a href="?{% query_with status='' page='' %}"{% if not request.GET.status %} class="on" aria-current="true"{% endif %}>{% translate "Barchasi" %}<span>{{ status_total }}</span></a>
+    {% for value, label, n in statuses %}
+      <a href="?{% query_with status=value page='' %}"{% if request.GET.status == value %} class="on" aria-current="true"{% endif %}>{{ label }}<span>{{ n }}</span></a>
+    {% endfor %}
+  </nav>
+  <table class="lt">
     <thead><tr>
-      <th>{% translate "Raqam" %}</th><th>{% translate "Sana" %}</th><th>{% translate "Ombor" %}</th>
-      <th>{% if kind == "transfer" %}{% translate "Qaysi omborga" %}{% else %}{% translate "Kontragent" %}{% endif %}</th>
-      <th>{% translate "Holat" %}</th><th>{% translate "Yaratgan" %}</th>
+      {% translate "Raqam" as l %}{% sort_th "number" l first="desc" %}
+      {% translate "Sana" as l %}{% sort_th "date" l first="desc" %}
+      {% translate "Ombor" as l %}{% sort_th "warehouse" l %}
+      {% if kind == "transfer" %}{% translate "Qaysi omborga" as l %}{% else %}{% translate "Kontragent" as l %}{% endif %}{% sort_th "partner" l %}
+      {% translate "Holat" as l %}{% sort_th "status" l %}
+      {% translate "Yaratgan" as l %}{% sort_th "author" l %}
     </tr></thead>
     <tbody>
     {% for doc in documents %}
       <tr>
-        <td class="nowrap"><a href="{% url 'operations:detail' kind doc.pk %}"><strong>{{ doc.number }}</strong></a></td>
-        <td class="nowrap small">{{ doc.created_at|date:"d.m.Y H:i" }}</td>
+        <td class="nowrap"><a class="lt-no" href="{% url 'operations:detail' kind doc.pk %}">{{ doc.number }}</a></td>
+        <td class="nowrap">{{ doc.created_at|date:"d.m.Y" }} <span class="muted">{{ doc.created_at|date:"H:i" }}</span></td>
         <td>{{ doc.warehouse.name }}</td>
-        <td>{% if kind == "transfer" %}{{ doc.dest_warehouse.name }}{% else %}{{ doc.partner|default:"—" }}{% endif %}</td>
-        <td><span class="badge badge-{{ doc.status }}">{{ doc.get_status_display }}</span></td>
-        <td class="small">{{ doc.created_by.display_name }}</td>
+        <td>{% if kind == "transfer" %}{{ doc.dest_warehouse.name|default:"—" }}{% else %}{{ doc.partner|default:"—" }}{% endif %}</td>
+        <td class="nowrap"><span class="lt-status lt-{{ doc.status }}">{{ doc.get_status_display }}</span></td>
+        <td class="muted">{{ doc.created_by.display_name }}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="6" class="empty">{% translate "Hujjatlar yo'q." %}</td></tr>
+      <tr><td colspan="6" class="empty">{% if request.GET.q or request.GET.status %}{% translate "Bu shart bo'yicha hujjat topilmadi." %}{% else %}{% translate "Hujjatlar yo'q." %}{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

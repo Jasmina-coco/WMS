@@ -10,6 +10,7 @@
     {% for value, label in reasons %}<option value="{{ value }}" {% if request.GET.reason == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
   </select>
   <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Tovar yoki hujjat raqami' %}" aria-label="{% translate 'Tovar yoki hujjat raqami' %}">
+  {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
   <button class="btn" type="submit">{% translate "Qidirish" %}</button>
 </form>
 <div class="card table-wrap">{% include "inventory/_movements_table.html" %}</div>

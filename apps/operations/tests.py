@@ -434,6 +434,46 @@ class ReportRound2Tests(TestCase):
         self.assertContains(page, f"{self.d['warehouse'].name} / <strong>A-01</strong>")
 
 
+class SortableListTests(TestCase):
+    def setUp(self):
+        self.d = make_company()
+        self.client.force_login(self.d["manager"])
+        for partner in ("Beta", "Alfa", "Gamma"):
+            Document.objects.create(
+                company=self.d["company"],
+                kind="receipt",
+                warehouse=self.d["warehouse"],
+                partner=partner,
+                created_by=self.d["manager"],
+            )
+
+    def partners(self, query):
+        page = self.client.get("/app/docs/receipt/" + query)
+        self.assertEqual(page.status_code, 200)
+        return [d.partner for d in page.context["documents"]]
+
+    def test_sort_by_partner_both_ways(self):
+        self.assertEqual(self.partners("?sort=partner"), ["Alfa", "Beta", "Gamma"])
+        self.assertEqual(self.partners("?sort=-partner"), ["Gamma", "Beta", "Alfa"])
+
+    def test_unknown_sort_falls_back_to_newest_first(self):
+        self.assertEqual(self.partners("?sort=company__name"), ["Gamma", "Alfa", "Beta"])
+
+    def test_header_links_keep_filters_and_reset_page(self):
+        page = self.client.get("/app/docs/receipt/?q=a&page=1&sort=partner")
+        self.assertContains(page, 'aria-sort="ascending"')
+        self.assertContains(page, 'href="?q=a&amp;sort=-partner"')
+        # Strelka faqat tanlangan ustunda
+        self.assertContains(page, 'class="lt-arrow"', count=1)
+
+    def test_status_tabs_show_counts(self):
+        page = self.client.get("/app/docs/receipt/")
+        self.assertEqual(page.context["status_total"], 3)
+        self.assertIn(
+            ("draft", "Qoralama", 3), [(v, str(l), n) for v, l, n in page.context["statuses"]]
+        )
+
+
 class ReviewRound3Tests(TestCase):
     def setUp(self):
         self.d = make_company()
