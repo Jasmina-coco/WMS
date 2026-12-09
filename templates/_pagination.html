@@ -1,17 +1,8 @@
 {% load i18n wms %}
-{% if page_obj %}
-<div class="table-foot">
-  <span class="muted small">{% blocktranslate with a=page_obj.start_index b=page_obj.end_index total=page_obj.paginator.count %}{{ a }}–{{ b }}, jami {{ total }}{% endblocktranslate %}</span>
-  {% if is_paginated %}
-  <nav class="pager" aria-label="{% translate 'Sahifalar' %}">
-    {% if page_obj.has_previous %}<a class="pg" href="?{% query_with page=page_obj.previous_page_number %}" aria-label="{% translate 'Oldingi sahifa' %}">&lsaquo;</a>{% else %}<span class="pg off" aria-hidden="true">&lsaquo;</span>{% endif %}
-    {% for n in page_obj.paginator.page_range %}
-      {% if n == page_obj.number %}<span class="pg on" aria-current="page">{{ n }}</span>
-      {% elif n == 1 or n == page_obj.paginator.num_pages or n|add:"-2" <= page_obj.number and n|add:"2" >= page_obj.number %}<a class="pg" href="?{% query_with page=n %}">{{ n }}</a>
-      {% elif n == 2 or n == page_obj.paginator.num_pages|add:"-1" %}<span class="pg gap" aria-hidden="true">…</span>{% endif %}
-    {% endfor %}
-    {% if page_obj.has_next %}<a class="pg" href="?{% query_with page=page_obj.next_page_number %}" aria-label="{% translate 'Keyingi sahifa' %}">&rsaquo;</a>{% else %}<span class="pg off" aria-hidden="true">&rsaquo;</span>{% endif %}
-  </nav>
-  {% endif %}
+{% if is_paginated %}
+<div class="pagination">
+  {% if page_obj.has_previous %}<a class="btn btn-sm" href="?{% query_with page=page_obj.previous_page_number %}">&larr;</a>{% endif %}
+  <span class="muted small">{% blocktranslate with n=page_obj.number total=page_obj.paginator.num_pages %}{{ n }} / {{ total }}-sahifa{% endblocktranslate %}</span>
+  {% if page_obj.has_next %}<a class="btn btn-sm" href="?{% query_with page=page_obj.next_page_number %}">&rarr;</a>{% endif %}
 </div>
 {% endif %}

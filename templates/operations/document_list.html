@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% load i18n wms %}
+{% load i18n %}
 {% block top_title %}{{ kind_label }}{% endblock %}
 {% block title %}{{ kind_label }} — {{ SITE_NAME }}{% endblock %}
 {% block content %}
@@ -7,60 +7,38 @@
   <h1>{{ kind_label }}</h1>
   {% if can_create %}<a class="btn btn-primary" href="{% url 'operations:create' kind %}">+ {% translate "Yangi hujjat" %}</a>{% endif %}
 </div>
-
-<div class="list-bar">
-  {# Holat bo'yicha tez filtr: har birida nechta hujjat borligi ko'rinadi #}
-  <nav class="seg" aria-label="{% translate 'Holat' %}">
-    <a class="seg-item{% if not request.GET.status %} on{% endif %}" href="?{% query_with status='' page='' %}"{% if not request.GET.status %} aria-current="true"{% endif %}>
-      {% translate "Barchasi" %} <span class="seg-n">{{ status_total }}</span>
-    </a>
-    {% for value, label, n in statuses %}
-      <a class="seg-item seg-{{ value }}{% if request.GET.status == value %} on{% endif %}" href="?{% query_with status=value page='' %}"{% if request.GET.status == value %} aria-current="true"{% endif %}>
-        {{ label }} <span class="seg-n">{{ n }}</span>
-      </a>
+<form class="filters" method="get">
+  <select name="status" aria-label="{% translate "Holat" %}">
+    <option value="">{% translate "Barcha holatlar" %}</option>
+    {% for value, label in statuses %}
+      {% if value != "picking" or kind == "shipment" %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endif %}
     {% endfor %}
-  </nav>
-  <form class="list-search" method="get" role="search">
-    {% if request.GET.status %}<input type="hidden" name="status" value="{{ request.GET.status }}">{% endif %}
-    {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
-    <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Raqam yoki kontragent' %}" aria-label="{% translate 'Raqam yoki kontragent' %}">
-  </form>
-</div>
-
+  </select>
+  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Raqam yoki kontragent' %}" aria-label="{% translate 'Raqam yoki kontragent' %}">
+  <button class="btn" type="submit">{% translate "Qidirish" %}</button>
+</form>
 <div class="card table-wrap">
-  <table class="data stack">
+  <table>
     <thead><tr>
-      {% translate "Raqam" as l %}{% sort_th "number" l first="desc" %}
-      {% translate "Sana" as l %}{% sort_th "date" l first="desc" %}
-      {% translate "Ombor" as l %}{% sort_th "warehouse" l %}
-      {% if kind == "transfer" %}{% translate "Qaysi omborga" as l %}{% else %}{% translate "Kontragent" as l %}{% endif %}{% sort_th "partner" l %}
-      {% translate "Tovarlar" as l %}{% sort_th "lines" l first="desc" css="num" %}
-      {% translate "Holat" as l %}{% sort_th "status" l %}
-      {% translate "Yaratgan" as l %}{% sort_th "author" l %}
+      <th>{% translate "Raqam" %}</th><th>{% translate "Sana" %}</th><th>{% translate "Ombor" %}</th>
+      <th>{% if kind == "transfer" %}{% translate "Qaysi omborga" %}{% else %}{% translate "Kontragent" %}{% endif %}</th>
+      <th>{% translate "Holat" %}</th><th>{% translate "Yaratgan" %}</th>
     </tr></thead>
     <tbody>
     {% for doc in documents %}
-      {% if sort == "-date" or sort == "date" %}
-        {% ifchanged doc.created_at|date:"Ymd" %}
-          <tr class="group-row"><td colspan="7">{{ doc.created_at|day_label }}</td></tr>
-        {% endifchanged %}
-      {% endif %}
-      <tr data-href="{% url 'operations:detail' kind doc.pk %}">
-        <td class="nowrap"><a class="doc-no" href="{% url 'operations:detail' kind doc.pk %}">{{ doc.number }}</a></td>
-        <td class="nowrap when"><b>{{ doc.created_at|date:"d.m.Y" }}</b> <span>{{ doc.created_at|date:"H:i" }}</span></td>
-        <td class="nowrap"><span class="wh-dot t{{ doc.warehouse_id|tone }}" aria-hidden="true"></span>{{ doc.warehouse.name }}</td>
-        <td>{% if kind == "transfer" %}{% if doc.dest_warehouse %}<span class="wh-dot t{{ doc.dest_warehouse_id|tone }}" aria-hidden="true"></span>{{ doc.dest_warehouse.name }}{% else %}<span class="muted">—</span>{% endif %}{% else %}{{ doc.partner|default:"—" }}{% endif %}</td>
-        <td class="num"><span class="n-chip">{{ doc.line_count }}</span></td>
+      <tr>
+        <td class="nowrap"><a href="{% url 'operations:detail' kind doc.pk %}"><strong>{{ doc.number }}</strong></a></td>
+        <td class="nowrap small">{{ doc.created_at|date:"d.m.Y H:i" }}</td>
+        <td>{{ doc.warehouse.name }}</td>
+        <td>{% if kind == "transfer" %}{{ doc.dest_warehouse.name }}{% else %}{{ doc.partner|default:"—" }}{% endif %}</td>
         <td><span class="badge badge-{{ doc.status }}">{{ doc.get_status_display }}</span></td>
-        <td class="nowrap"><span class="who"><span class="av t{{ doc.created_by_id|tone }}" aria-hidden="true">{{ doc.created_by|initials }}</span>{{ doc.created_by.display_name }}</span></td>
+        <td class="small">{{ doc.created_by.display_name }}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="7" class="empty">
-        {% if request.GET.q or request.GET.status %}{% translate "Bu shart bo'yicha hujjat topilmadi." %} <a href="?">{% translate "Filtrni tozalash" %}</a>{% else %}{% translate "Hujjatlar yo'q." %}{% endif %}
-      </td></tr>
+      <tr><td colspan="6" class="empty">{% translate "Hujjatlar yo'q." %}</td></tr>
     {% endfor %}
     </tbody>
   </table>
-  {% include "_pagination.html" %}
 </div>
+{% include "_pagination.html" %}
 {% endblock %}

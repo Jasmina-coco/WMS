@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% load i18n wms %}
+{% load i18n %}
 {% block top_title %}{% translate "Xodimlar" %}{% endblock %}
 {% block title %}{% translate "Xodimlar" %} — {{ SITE_NAME }}{% endblock %}
 {% block content %}
@@ -8,28 +8,20 @@
   <a class="btn btn-primary" href="{% url 'accounts:staff_create' %}">+ {% translate "Xodim qo'shish" %}</a>
 </div>
 <div class="card table-wrap">
-  <table class="data">
-    <thead><tr>
-      {% translate "Ism" as l %}{% sort_th "name" l %}
-      {% translate "Login" as l %}{% sort_th "login" l %}
-      {% translate "Rol" as l %}{% sort_th "role" l %}
-      <th>{% translate "Omborlar" %}</th>
-      {% translate "Oxirgi kirish" as l %}{% sort_th "seen" l first="desc" %}
-      {% translate "Holat" as l %}{% sort_th "status" l %}<th></th>
-    </tr></thead>
+  <table>
+    <thead><tr><th>{% translate "Ism" %}</th><th>{% translate "Login" %}</th><th>{% translate "Rol" %}</th><th>{% translate "Omborlar" %}</th><th>{% translate "Holat" %}</th><th></th></tr></thead>
     <tbody>
     {% for person in staff %}
-      <tr data-href="{% url 'accounts:staff_edit' person.pk %}">
-        <td class="nowrap"><span class="who"><span class="av t{{ person.pk|tone }}" aria-hidden="true">{{ person|initials }}</span><b>{{ person.get_full_name|default:"—" }}</b></span></td>
-        <td><span class="sku">{{ person.username }}</span></td>
-        <td>{% if person.role %}<span class="cat-chip">{{ person.role }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
-        <td class="small">{% for w in person.warehouses.all %}<span class="nowrap"><span class="wh-dot t{{ w.pk|tone }}" aria-hidden="true"></span>{{ w.name }}</span>{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="muted">{% translate "biriktirilmagan" %}</span>{% endfor %}</td>
-        <td class="nowrap when">{% if person.last_login %}<b>{{ person.last_login|date:"d.m.Y" }}</b> <span>{{ person.last_login|date:"H:i" }}</span>{% else %}<span class="muted">{% translate "hali kirmagan" %}</span>{% endif %}</td>
+      <tr>
+        <td>{{ person.get_full_name|default:"—" }}</td>
+        <td>{{ person.username }}</td>
+        <td>{{ person.role|default:"—" }}</td>
+        <td class="small">{% for w in person.warehouses.all %}{{ w.name }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">{% translate "biriktirilmagan" %}</span>{% endfor %}</td>
         <td>{% if person.is_active %}<span class="badge badge-active">{% translate "Faol" %}</span>{% else %}<span class="badge badge-blocked">{% translate "O'chirilgan" %}</span>{% endif %}</td>
         <td class="right"><a href="{% url 'accounts:staff_edit' person.pk %}">{% translate "Tahrirlash" %}</a></td>
       </tr>
     {% empty %}
-      <tr><td colspan="7" class="empty">{% translate "Hali xodim qo'shilmagan." %}</td></tr>
+      <tr><td colspan="6" class="empty">{% translate "Hali xodim qo'shilmagan." %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

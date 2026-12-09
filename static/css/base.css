@@ -149,22 +149,14 @@ tbody tr:hover { background: #fafbfe; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 .badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px 3px 9px;
-  white-space: nowrap;
+  display: inline-block;
+  padding: 2px 9px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
   background: var(--surface-2);
   color: var(--muted);
 }
-/* Holat belgisi oldida kichik nuqta — rangsiz ko'radigan odam ham ajratsin */
-.badge[class*="badge-"]::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
-.badge-picking::before { animation: badge-pulse 1.6s ease-in-out infinite; }
-@keyframes badge-pulse { 50% { opacity: 0.35; } }
-@media (prefers-reduced-motion: reduce) { .badge-picking::before { animation: none; } }
 .badge-draft, .badge-new, .badge-open { background: var(--primary-soft); color: var(--primary); }
 .badge-picking, .badge-contacted { background: var(--warning-soft); color: var(--warning); }
 .badge-done, .badge-agreed, .badge-finished, .badge-active { background: var(--success-soft); color: var(--success); }

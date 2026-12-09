@@ -1,31 +1,22 @@
 {% load i18n wms %}
-<table class="data">
+<table>
   <thead><tr>
-    {% translate "Vaqt" as l %}{% sort_th "date" l first="desc" %}
-    {% if not hide_product %}{% translate "Tovar" as l %}{% sort_th "product" l %}{% endif %}
-    {% translate "Joy" as l %}{% sort_th "location" l %}
-    {% translate "Sabab" as l %}{% sort_th "reason" l %}
-    {% translate "Hujjat" as l %}{% sort_th "document" l %}
-    {% translate "O'zgarish" as l %}{% sort_th "qty" l first="desc" css="num" %}
-    <th class="num">{% translate "Qoldiq" %}</th>
-    {% translate "Xodim" as l %}{% sort_th "author" l %}
+    <th>{% translate "Vaqt" %}</th>
+    {% if not hide_product %}<th>{% translate "Tovar" %}</th>{% endif %}
+    <th>{% translate "Joy" %}</th><th>{% translate "Sabab" %}</th><th>{% translate "Hujjat" %}</th>
+    <th class="num">{% translate "O'zgarish" %}</th><th class="num">{% translate "Qoldiq" %}</th><th>{% translate "Xodim" %}</th>
   </tr></thead>
   <tbody>
   {% for m in movements %}
-    {% if sort == "-date" or sort == "date" %}
-      {% ifchanged m.created_at|date:"Ymd" %}
-        <tr class="group-row"><td colspan="{% if hide_product %}7{% else %}8{% endif %}">{{ m.created_at|day_label }}</td></tr>
-      {% endifchanged %}
-    {% endif %}
     <tr>
-      <td class="nowrap when"><b>{{ m.created_at|date:"d.m.Y" }}</b> <span>{{ m.created_at|date:"H:i" }}</span></td>
+      <td class="nowrap small">{{ m.created_at|date:"d.m.Y H:i" }}</td>
       {% if not hide_product %}<td>{{ m.product.name }}</td>{% endif %}
-      <td class="nowrap"><span class="wh-dot t{{ m.location.warehouse_id|tone }}" aria-hidden="true"></span>{{ m.location.warehouse.name }} <span class="code-chip">{{ m.location.code }}</span></td>
-      <td><span class="reason reason-{{ m.reason }}">{{ m.get_reason_display }}</span></td>
-      <td class="nowrap">{% if m.document_number %}<span class="doc-no">{{ m.document_number }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
-      <td class="num nowrap"><b class="{% if m.quantity > 0 %}plus{% else %}minus{% endif %}">{% if m.quantity > 0 %}+{% endif %}{{ m.quantity|qty }}</b></td>
-      <td class="num muted">{{ m.balance_after|qty }}</td>
-      <td class="nowrap"><span class="who"><span class="av t{{ m.created_by_id|tone }}" aria-hidden="true">{{ m.created_by|initials }}</span>{{ m.created_by.display_name }}</span></td>
+      <td class="nowrap">{{ m.location.warehouse.name }} / <strong>{{ m.location.code }}</strong></td>
+      <td>{{ m.get_reason_display }}</td>
+      <td class="nowrap">{{ m.document_number|default:"—" }}</td>
+      <td class="num {% if m.quantity > 0 %}plus{% else %}minus{% endif %}">{% if m.quantity > 0 %}+{% endif %}{{ m.quantity|qty }}</td>
+      <td class="num">{{ m.balance_after|qty }}</td>
+      <td class="small">{{ m.created_by.display_name }}</td>
     </tr>
   {% empty %}
     <tr><td colspan="8" class="empty">{% translate "Harakatlar yo'q." %}</td></tr>

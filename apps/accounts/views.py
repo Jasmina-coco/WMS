@@ -6,7 +6,7 @@ from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, ListView, UpdateView
 
-from apps.core.mixins import CompanyScopedMixin, SortableMixin
+from apps.core.mixins import CompanyScopedMixin
 from apps.core.permissions import PERMISSION_GROUPS
 
 from .forms import LoginForm, RoleForm, StaffForm
@@ -106,20 +106,9 @@ class StaffQuerysetMixin(CompanyScopedMixin):
         )
 
 
-class StaffListView(SortableMixin, StaffQuerysetMixin, ListView):
+class StaffListView(StaffQuerysetMixin, ListView):
     template_name = "accounts/staff_list.html"
     context_object_name = "staff"
-    sort_fields = {
-        "name": ("first_name", "last_name"),
-        "login": "username",
-        "role": "role__name",
-        "seen": "last_login",
-        "status": "is_active",
-    }
-    default_sort = "name"
-
-    def get_queryset(self):
-        return self.sort_queryset(super().get_queryset())
 
 
 class StaffFormMixin(StaffQuerysetMixin):

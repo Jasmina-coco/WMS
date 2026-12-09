@@ -10,32 +10,25 @@
     {% for w in warehouses %}<option value="{{ w.pk }}" {% if request.GET.warehouse == w.pk|stringformat:"s" %}selected{% endif %}>{{ w.name }}</option>{% endfor %}
   </select>
   <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Tovar, SKU yoki joy kodi' %}" aria-label="{% translate 'Tovar, SKU yoki joy kodi' %}">
-  {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
   <button class="btn" type="submit">{% translate "Qidirish" %}</button>
 </form>
 <div class="card table-wrap">
-  <table class="data">
-    <thead><tr>
-      {% sort_th "sku" "SKU" %}
-      {% translate "Tovar" as l %}{% sort_th "product" l %}
-      {% translate "Ombor" as l %}{% sort_th "warehouse" l %}
-      {% translate "Joy" as l %}{% sort_th "location" l %}
-      {% translate "Miqdor" as l %}{% sort_th "qty" l first="desc" css="num" %}
-    </tr></thead>
+  <table>
+    <thead><tr><th>SKU</th><th>{% translate "Tovar" %}</th><th>{% translate "Ombor" %}</th><th>{% translate "Joy" %}</th><th class="num">{% translate "Miqdor" %}</th></tr></thead>
     <tbody>
     {% for row in rows %}
-      <tr data-href="{% url 'catalog:product_detail' row.product.pk %}">
-        <td class="nowrap"><span class="sku">{{ row.product.sku }}</span></td>
-        <td><a class="row-title" href="{% url 'catalog:product_detail' row.product.pk %}">{{ row.product.name }}</a></td>
-        <td class="nowrap"><span class="wh-dot t{{ row.location.warehouse_id|tone }}" aria-hidden="true"></span>{{ row.location.warehouse.name }}</td>
-        <td><span class="code-chip">{{ row.location.code }}</span></td>
-        <td class="num nowrap"><b>{{ row.quantity|qty }}</b> <span class="muted small">{{ row.product.get_unit_display }}</span></td>
+      <tr>
+        <td class="nowrap">{{ row.product.sku }}</td>
+        <td><a href="{% url 'catalog:product_detail' row.product.pk %}">{{ row.product.name }}</a></td>
+        <td>{{ row.location.warehouse.name }}</td>
+        <td>{{ row.location.code }}</td>
+        <td class="num">{{ row.quantity|qty }} {{ row.product.get_unit_display }}</td>
       </tr>
     {% empty %}
       <tr><td colspan="5" class="empty">{% translate "Qoldiq yo'q." %}</td></tr>
     {% endfor %}
     </tbody>
   </table>
-  {% include "_pagination.html" %}
 </div>
+{% include "_pagination.html" %}
 {% endblock %}
