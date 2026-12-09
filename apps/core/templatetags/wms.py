@@ -122,7 +122,8 @@ def sort_th(context, key, label, first="asc", css=""):
     params["sort"] = next_sort
     params.pop("page", None)
     return format_html(
-        '<th{} aria-sort="{}"><a class="th-sort{}" href="?{}">{}<span class="sort-ic" aria-hidden="true"></span></a></th>',
+        '<th{} aria-sort="{}"><a class="th-sort{}" href="?{}">{}'
+        '<span class="sort-ic" aria-hidden="true"></span></a></th>',
         css_attr,
         aria,
         f" is-{state}" if state else "",

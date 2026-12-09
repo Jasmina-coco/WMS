@@ -96,8 +96,10 @@ class DocumentListView(SafePaginationMixin, SortableMixin, DocumentKindMixin, Li
         return qs
 
     def get_queryset(self):
-        qs = self.searched().select_related("warehouse", "dest_warehouse", "created_by").annotate(
-            line_count=Count("lines")
+        qs = (
+            self.searched()
+            .select_related("warehouse", "dest_warehouse", "created_by")
+            .annotate(line_count=Count("lines"))
         )
         status = self.request.GET.get("status")
         if status:
@@ -304,9 +306,13 @@ class CountListView(SafePaginationMixin, SortableMixin, CountMixin, ListView):
     default_sort = "-date"
 
     def get_queryset(self):
-        qs = self.counts().select_related("warehouse", "created_by").annotate(
-            line_total=Count("lines"),
-            line_done=Count("lines", filter=Q(lines__counted_quantity__isnull=False)),
+        qs = (
+            self.counts()
+            .select_related("warehouse", "created_by")
+            .annotate(
+                line_total=Count("lines"),
+                line_done=Count("lines", filter=Q(lines__counted_quantity__isnull=False)),
+            )
         )
         return self.sort_queryset(qs)
 

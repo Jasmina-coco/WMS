@@ -431,7 +431,9 @@ class ReportRound2Tests(TestCase):
 
     def test_movements_show_warehouse(self):
         page = self.client.get("/app/stock/movements/")
-        self.assertContains(page, f"{self.d['warehouse'].name} <span class=\"code-chip\">A-01</span>")
+        self.assertContains(
+            page, f"{self.d['warehouse'].name} <span class=\"code-chip\">A-01</span>"
+        )
 
 
 class SortableListTests(TestCase):
@@ -440,8 +442,11 @@ class SortableListTests(TestCase):
         self.client.force_login(self.d["manager"])
         for partner in ("Beta", "Alfa", "Gamma"):
             Document.objects.create(
-                company=self.d["company"], kind="receipt", warehouse=self.d["warehouse"],
-                partner=partner, created_by=self.d["manager"],
+                company=self.d["company"],
+                kind="receipt",
+                warehouse=self.d["warehouse"],
+                partner=partner,
+                created_by=self.d["manager"],
             )
 
     def partners(self, query):
@@ -464,7 +469,9 @@ class SortableListTests(TestCase):
     def test_status_tabs_show_counts(self):
         page = self.client.get("/app/docs/receipt/")
         self.assertEqual(page.context["status_total"], 3)
-        self.assertIn(("draft", "Qoralama", 3), [(v, str(l), n) for v, l, n in page.context["statuses"]])
+        self.assertIn(
+            ("draft", "Qoralama", 3), [(v, str(l), n) for v, l, n in page.context["statuses"]]
+        )
 
 
 class ReviewRound3Tests(TestCase):
