@@ -11,17 +11,28 @@
   </div>
 </div>
 
-<div class="actions no-print" style="margin-bottom:14px">
-  {% for key, label in reports.items %}
-    <a class="btn btn-sm {% if key == report %}btn-primary{% endif %}" href="{% url 'reports:report' key %}">{{ label }}</a>
+{# Hisobot turini tanlash: belgili kartalar. Barcha nomlar "rp-" bilan — boshqa uslublar bilan to'qnashmaydi #}
+<nav class="rp-pick no-print" aria-label="{% translate 'Hisobot turi' %}">
+  {% for key, label, icon, hint in cards %}
+    <a class="rp-card{% if key == report %} on{% endif %}" href="{% url 'reports:report' key %}"{% if key == report %} aria-current="page"{% endif %}>
+      <span class="rp-ic">{% include "_icon.html" with name=icon %}</span>
+      <span class="rp-card-txt"><strong>{{ label }}</strong><small>{{ hint }}</small></span>
+    </a>
   {% endfor %}
-</div>
+</nav>
 
 {% if uses_period or uses_warehouse %}
-<form class="filters no-print" method="get">
+<form class="rp-bar no-print" method="get">
+  {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
   {% if uses_period %}
-    <input type="date" name="from" value="{{ date_from|date:'Y-m-d' }}" aria-label="{% translate 'Boshlanish sanasi' %}">
-    <input type="date" name="to" value="{{ date_to|date:'Y-m-d' }}" aria-label="{% translate 'Tugash sanasi' %}">
+    <div class="rp-presets" role="group" aria-label="{% translate 'Davr' %}">
+      {% for label, query, active in presets %}<a href="?{{ query }}"{% if active %} class="on"{% endif %}>{{ label }}</a>{% endfor %}
+    </div>
+    <div class="rp-dates">
+      <input type="date" name="from" value="{{ date_from|date:'Y-m-d' }}" aria-label="{% translate 'Boshlanish sanasi' %}">
+      <span aria-hidden="true">—</span>
+      <input type="date" name="to" value="{{ date_to|date:'Y-m-d' }}" aria-label="{% translate 'Tugash sanasi' %}">
+    </div>
   {% endif %}
   {% if uses_warehouse %}
     <select name="warehouse" aria-label="{% translate 'Ombor' %}">
@@ -33,17 +44,41 @@
 </form>
 {% endif %}
 
+{% if summary %}
+<section class="rp-sum">
+  {% for label, value, note in summary %}
+    <div class="rp-tile">
+      <span class="rp-tile-label">{{ label }}</span>
+      <strong class="rp-tile-value{% if not value|is_number %} txt{% endif %}">{{ value|cell }}</strong>
+      <span class="rp-tile-note">{{ note }}</span>
+    </div>
+  {% endfor %}
+</section>
+{% endif %}
+
 <div class="card table-wrap">
-  <h2>{{ title }}{% if uses_period %} <span class="muted small">{{ date_from|date:"d.m.Y" }} — {{ date_to|date:"d.m.Y" }}</span>{% endif %}</h2>
-  <table>
-    <thead><tr>{% for col in header %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+  <div class="rp-head">
+    <h2>{{ title }}</h2>
+    <span>{% if uses_period %}{{ date_from|date:"d.m.Y" }} — {{ date_to|date:"d.m.Y" }} · {% endif %}{% blocktranslate count n=rows|length %}{{ n }} qator{% plural %}{{ n }} qator{% endblocktranslate %}</span>
+  </div>
+  <table class="lt">
+    <thead><tr>
+      {% for label, numeric in columns %}{% with key=forloop.counter0|stringformat:"s" %}
+        {% if numeric %}{% sort_th key label first="desc" css="num" %}{% else %}{% sort_th key label %}{% endif %}
+      {% endwith %}{% endfor %}
+    </tr></thead>
     <tbody>
-    {% for row in rows %}
-      <tr>{% for value in row %}<td{% if value|is_number %} class="num"{% endif %}>{{ value|cell }}</td>{% endfor %}</tr>
+    {% for line in cells %}
+      <tr>{% for c in line %}
+        <td{% if c.num %} class="num"{% endif %}>{% if c.pct is not None %}<span class="rp-val">{{ c.v|cell }}<span class="rp-meter rp-{{ c.tone }}" aria-hidden="true"><i style="width:{{ c.pct }}%"></i></span></span>{% else %}{{ c.v|cell }}{% endif %}</td>
+      {% endfor %}</tr>
     {% empty %}
-      <tr><td colspan="{{ header|length }}" class="empty">{% translate "Ma'lumot yo'q." %}</td></tr>
+      <tr><td colspan="{{ header|length }}" class="empty">{% translate "Tanlangan shart bo'yicha ma'lumot yo'q." %}</td></tr>
     {% endfor %}
     </tbody>
+    {% if totals %}
+    <tfoot><tr>{% for value in totals %}<td{% if value|is_number %} class="num"{% endif %}>{{ value|cell }}</td>{% endfor %}</tr></tfoot>
+    {% endif %}
   </table>
 </div>
 {% endblock %}

@@ -67,3 +67,45 @@ class DashboardTests(TestCase):
         self.client.force_login(self.user)
         response = self.client.get(reverse("reports:dashboard"))
         self.assertEqual(response.context["pending"]["receipts"], 0)
+
+
+class ReportTableTests(TestCase):
+    """Hisobotlar: ustun bo'yicha saralash, "Jami" qatori va CSV dagi sonlar."""
+
+    def setUp(self):
+        self.d = make_company()
+        self.user = self.d["manager"]
+        self.client.force_login(self.user)
+        doc = Document.objects.create(
+            company=self.d["company"],
+            kind="receipt",
+            warehouse=self.d["warehouse"],
+            created_by=self.user,
+        )
+        DocumentLine.objects.create(
+            company=self.d["company"],
+            document=doc,
+            product=self.d["product"],
+            location=self.d["loc_a"],
+            quantity=Decimal("170"),
+        )
+        services.confirm(doc, self.user)
+        self.url = reverse("reports:report", args=["turnover"])
+
+    def test_sort_and_totals(self):
+        page = self.client.get(self.url, {"sort": "-2"})
+        self.assertEqual(page.context["sort"], "-2")
+        self.assertContains(page, 'class="lt-arrow"', count=1)
+        self.assertEqual(page.context["totals"][2], Decimal("170"))
+
+    def test_bad_sort_is_ignored(self):
+        for value in ("abc", "99", "-7"):
+            page = self.client.get(self.url, {"sort": value})
+            self.assertEqual(page.status_code, 200)
+            self.assertEqual(page.context["sort"], "")
+
+    def test_csv_has_plain_numbers(self):
+        response = self.client.get(self.url, {"export": "csv"})
+        body = response.content.decode("utf-8-sig")
+        self.assertIn(";170;", body)
+        self.assertNotIn("E+", body)

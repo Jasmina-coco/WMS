@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 00:57+0500\n"
+"POT-Creation-Date: 2026-12-10 01:12+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -131,8 +131,8 @@ msgstr "Менеджер"
 msgid "Rol"
 msgstr "Роль"
 
-#: apps/accounts/models.py:62 templates/accounts/staff_list.html:16
-#: templates/reports/dashboard.html:112
+#: apps/accounts/models.py:62 apps/reports/views.py:209
+#: templates/accounts/staff_list.html:16 templates/reports/dashboard.html:112
 #: templates/warehouses/warehouse_list.html:3
 #: templates/warehouses/warehouse_list.html:4
 #: templates/warehouses/warehouse_list.html:7
@@ -216,8 +216,8 @@ msgstr "Изображение"
 
 #: apps/catalog/views.py:68 apps/operations/forms.py:74
 #: apps/operations/forms.py:270 apps/operations/models.py:88
-#: apps/reports/views.py:117 apps/reports/views.py:131
-#: apps/reports/views.py:144 templates/inventory/_movements_table.html:5
+#: apps/reports/views.py:267 apps/reports/views.py:281
+#: apps/reports/views.py:294 templates/inventory/_movements_table.html:5
 #: templates/inventory/stock_list.html:20 templates/operations/_line_row.html:3
 #: templates/operations/count_detail.html:28
 #: templates/operations/document_detail.html:57
@@ -259,14 +259,14 @@ msgstr "Добавление и редактирование"
 msgid "Tovarlar"
 msgstr "Товары"
 
-#: apps/core/permissions.py:27 apps/reports/views.py:75
+#: apps/core/permissions.py:27 apps/reports/views.py:82
 #: templates/app_base.html:33 templates/inventory/stock_list.html:3
 #: templates/inventory/stock_list.html:4 templates/inventory/stock_list.html:6
 msgid "Qoldiqlar"
 msgstr "Остатки"
 
 #: apps/core/permissions.py:33 apps/inventory/models.py:38
-#: apps/operations/models.py:20 apps/reports/views.py:157
+#: apps/operations/models.py:20 apps/reports/views.py:307
 #: templates/app_base.html:22 templates/landing/home.html:84
 msgid "Kirim"
 msgstr "Приход"
@@ -291,7 +291,7 @@ msgid "Bekor qilish"
 msgstr "Отмена"
 
 #: apps/core/permissions.py:42 apps/inventory/models.py:39
-#: apps/operations/models.py:21 apps/reports/views.py:157
+#: apps/operations/models.py:21 apps/reports/views.py:307
 #: templates/app_base.html:24
 msgid "Chiqim"
 msgstr "Расход"
@@ -301,7 +301,7 @@ msgid "Terish va jo'natish"
 msgstr "Сборка и отгрузка"
 
 #: apps/core/permissions.py:51 apps/operations/models.py:22
-#: apps/reports/views.py:157 templates/app_base.html:26
+#: apps/reports/views.py:307 templates/app_base.html:26
 #: templates/landing/home.html:86 templates/reports/dashboard.html:18
 msgid "Ko'chirish"
 msgstr "Перемещение"
@@ -346,14 +346,14 @@ msgstr "Операции"
 
 #: apps/core/templatetags/wms.py:71 apps/core/templatetags/wms.py:72
 #: apps/core/templatetags/wms.py:73 apps/operations/models.py:36
-#: apps/operations/models.py:140 apps/reports/views.py:117
+#: apps/operations/models.py:140 apps/reports/views.py:267
 #: apps/warehouses/models.py:29 apps/warehouses/views.py:22
 #: templates/app_base.html:31 templates/catalog/product_detail.html:26
 #: templates/inventory/stock_list.html:8 templates/inventory/stock_list.html:21
 #: templates/operations/count_detail.html:15
 #: templates/operations/count_list.html:15
 #: templates/operations/document_detail.html:40
-#: templates/operations/document_list.html:28 templates/reports/report.html:27
+#: templates/operations/document_list.html:28 templates/reports/report.html:38
 #: templates/warehouses/location_list.html:11
 #: templates/warehouses/location_list.html:24
 msgid "Ombor"
@@ -473,7 +473,7 @@ msgid "Mijoz / manzil"
 msgstr "Клиент / адрес"
 
 #: apps/operations/forms.py:75 apps/operations/forms.py:271
-#: apps/operations/models.py:98 apps/reports/views.py:117
+#: apps/operations/models.py:98 apps/reports/views.py:267
 #: templates/catalog/product_detail.html:26
 #: templates/inventory/_movements_table.html:6
 #: templates/inventory/stock_list.html:22 templates/operations/_line_row.html:7
@@ -492,7 +492,7 @@ msgid "Qayerga"
 msgstr "Куда"
 
 #: apps/operations/forms.py:77 apps/operations/models.py:91
-#: apps/reports/views.py:117 templates/catalog/product_detail.html:26
+#: apps/reports/views.py:267 templates/catalog/product_detail.html:26
 #: templates/inventory/stock_list.html:23 templates/operations/_line_row.html:9
 #: templates/operations/document_detail.html:60
 #: templates/operations/document_form.html:37
@@ -749,59 +749,176 @@ msgstr "Заявка обновлена."
 msgid "Kompaniya va menejer akkaunti yaratildi."
 msgstr "Компания и аккаунт менеджера созданы."
 
-#: apps/reports/views.py:76
+#: apps/reports/views.py:83
 msgid "Tovar aylanmasi"
 msgstr "Оборачиваемость товаров"
 
-#: apps/reports/views.py:77
+#: apps/reports/views.py:84 apps/reports/views.py:228
 msgid "Kam qolgan tovarlar"
 msgstr "Товары на исходе"
 
-#: apps/reports/views.py:78
+#: apps/reports/views.py:85
 msgid "Xodimlar faolligi"
 msgstr "Активность сотрудников"
 
-#: apps/reports/views.py:117 apps/reports/views.py:131
-#: apps/reports/views.py:144
+#: apps/reports/views.py:90
+msgid "Har bir joydagi joriy qoldiq"
+msgstr "Текущий остаток по каждому месту"
+
+#: apps/reports/views.py:91
+msgid "Davr ichida kirgan va chiqqan tovar"
+msgstr "Приход и расход товара за период"
+
+#: apps/reports/views.py:92
+msgid "Minimal miqdordan kam qolganlar"
+msgstr "Товары ниже минимального остатка"
+
+#: apps/reports/views.py:93
+msgid "Kim nechta hujjatni tasdiqlagan"
+msgstr "Кто сколько документов подтвердил"
+
+#: apps/reports/views.py:170
+msgid "7 kun"
+msgstr "7 дней"
+
+#: apps/reports/views.py:170
+msgid "30 kun"
+msgstr "30 дней"
+
+#: apps/reports/views.py:170
+msgid "90 kun"
+msgstr "90 дней"
+
+#: apps/reports/views.py:207
+msgid "Band joylar"
+msgstr "Занятые места"
+
+#: apps/reports/views.py:207
+msgid "ombor joylari"
+msgstr "мест хранения"
+
+#: apps/reports/views.py:208
+msgid "Tovar turlari"
+msgstr "Видов товара"
+
+#: apps/reports/views.py:208 apps/reports/views.py:214
+#: apps/reports/views.py:267 apps/reports/views.py:281
+#: apps/reports/views.py:294
 msgid "SKU"
 msgstr "SKU"
 
-#: apps/reports/views.py:117
-msgid "Birlik"
-msgstr "Ед."
+#: apps/reports/views.py:209
+msgid "qoldig'i borlari"
+msgstr "с остатком"
 
-#: apps/reports/views.py:131
-msgid "Kirdi"
-msgstr "Пришло"
+#: apps/reports/views.py:214
+msgid "Harakatdagi tovarlar"
+msgstr "Товаров в движении"
 
-#: apps/reports/views.py:131
-msgid "Chiqdi"
-msgstr "Ушло"
-
-#: apps/reports/views.py:131
+#: apps/reports/views.py:215 apps/reports/views.py:281
 msgid "Amallar soni"
 msgstr "Кол-во операций"
 
-#: apps/reports/views.py:144 templates/catalog/product_list.html:28
+#: apps/reports/views.py:215
+msgid "kirim va chiqim qatorlari"
+msgstr "строк прихода и расхода"
+
+#: apps/reports/views.py:217
+msgid "Eng faol tovar"
+msgstr "Самый активный товар"
+
+#: apps/reports/views.py:219 templates/reports/dashboard.html:150
+#, python-format
+msgid "%(n)s ta amal"
+msgid_plural "%(n)s ta amal"
+msgstr[0] "%(n)s операция"
+msgstr[1] "%(n)s операции"
+msgstr[2] "%(n)s операций"
+msgstr[3] "%(n)s операции"
+
+#: apps/reports/views.py:228
+msgid "to'ldirish kerak"
+msgstr "нужно пополнить"
+
+#: apps/reports/views.py:229
+msgid "Eng xavflisi"
+msgstr "Самый критичный"
+
+#: apps/reports/views.py:229
+#, python-format
+msgid "minimalning %(n)s%%"
+msgstr "%(n)s%% от минимума"
+
+#: apps/reports/views.py:231
+msgid "Eng ko'p yetishmaydi"
+msgstr "Больше всего не хватает"
+
+#: apps/reports/views.py:233
+#, python-format
+msgid "%(n)s birlik kam"
+msgstr "не хватает %(n)s ед."
+
+#: apps/reports/views.py:238
+msgid "Tasdiqlangan hujjatlar"
+msgstr "Подтверждённые документы"
+
+#: apps/reports/views.py:238
+msgid "davr ichida"
+msgstr "за период"
+
+#: apps/reports/views.py:239
+msgid "Faol xodimlar"
+msgstr "Активные сотрудники"
+
+#: apps/reports/views.py:239
+msgid "kamida bitta hujjat"
+msgstr "хотя бы один документ"
+
+#: apps/reports/views.py:241
+msgid "Eng faol xodim"
+msgstr "Самый активный сотрудник"
+
+#: apps/reports/views.py:243
+#, python-format
+msgid "%(n)s ta hujjat"
+msgid_plural "%(n)s ta hujjat"
+msgstr[0] "%(n)s документ"
+msgstr[1] "%(n)s документа"
+msgstr[2] "%(n)s документов"
+msgstr[3] "%(n)s документа"
+
+#: apps/reports/views.py:254 apps/reports/views.py:307
+msgid "Jami"
+msgstr "Итого"
+
+#: apps/reports/views.py:267
+msgid "Birlik"
+msgstr "Ед."
+
+#: apps/reports/views.py:281
+msgid "Kirdi"
+msgstr "Пришло"
+
+#: apps/reports/views.py:281
+msgid "Chiqdi"
+msgstr "Ушло"
+
+#: apps/reports/views.py:294 templates/catalog/product_list.html:28
 #: templates/inventory/_movements_table.html:10
 msgid "Qoldiq"
 msgstr "Остаток"
 
-#: apps/reports/views.py:144 templates/catalog/product_list.html:29
+#: apps/reports/views.py:294 templates/catalog/product_list.html:29
 msgid "Minimal"
 msgstr "Минимум"
 
-#: apps/reports/views.py:144
+#: apps/reports/views.py:294
 msgid "Yetishmaydi"
 msgstr "Не хватает"
 
-#: apps/reports/views.py:157 templates/inventory/_movements_table.html:11
+#: apps/reports/views.py:307 templates/inventory/_movements_table.html:11
 msgid "Xodim"
 msgstr "Сотрудник"
-
-#: apps/reports/views.py:157
-msgid "Jami"
-msgstr "Итого"
 
 #: apps/warehouses/forms.py:39
 #, python-format
@@ -1146,7 +1263,7 @@ msgstr "Все типы"
 msgid "Tovar yoki hujjat raqami"
 msgstr "Товар или номер документа"
 
-#: templates/inventory/stock_list.html:9 templates/reports/report.html:28
+#: templates/inventory/stock_list.html:9 templates/reports/report.html:39
 #: templates/warehouses/location_list.html:12
 msgid "Barcha omborlar"
 msgstr "Все склады"
@@ -2014,15 +2131,6 @@ msgstr "пришло"
 msgid "chiqdi"
 msgstr "ушло"
 
-#: templates/reports/dashboard.html:150
-#, python-format
-msgid "%(n)s ta amal"
-msgid_plural "%(n)s ta amal"
-msgstr[0] "%(n)s операция"
-msgstr[1] "%(n)s операции"
-msgstr[2] "%(n)s операций"
-msgstr[3] "%(n)s операций"
-
 #: templates/reports/report.html:9
 msgid "Chop etish / PDF"
 msgstr "Печать / PDF"
@@ -2031,21 +2139,38 @@ msgstr "Печать / PDF"
 msgid "CSV yuklab olish"
 msgstr "Скачать CSV"
 
-#: templates/reports/report.html:23
+#: templates/reports/report.html:15
+msgid "Hisobot turi"
+msgstr "Тип отчёта"
+
+#: templates/reports/report.html:28
+msgid "Davr"
+msgstr "Период"
+
+#: templates/reports/report.html:32
 msgid "Boshlanish sanasi"
 msgstr "Дата начала"
 
-#: templates/reports/report.html:24
+#: templates/reports/report.html:34
 msgid "Tugash sanasi"
 msgstr "Дата окончания"
 
-#: templates/reports/report.html:32
+#: templates/reports/report.html:43
 msgid "Ko'rsatish"
 msgstr "Показать"
 
-#: templates/reports/report.html:44
-msgid "Ma'lumot yo'q."
-msgstr "Нет данных."
+#: templates/reports/report.html:62
+#, python-format
+msgid "%(n)s qator"
+msgid_plural "%(n)s qator"
+msgstr[0] "%(n)s строка"
+msgstr[1] "%(n)s строки"
+msgstr[2] "%(n)s строк"
+msgstr[3] "%(n)s строки"
+
+#: templates/reports/report.html:76
+msgid "Tanlangan shart bo'yicha ma'lumot yo'q."
+msgstr "По выбранным условиям данных нет."
 
 #: templates/warehouses/location_list.html:3
 #: templates/warehouses/location_list.html:4

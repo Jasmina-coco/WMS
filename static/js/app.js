@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupFileInputs();
   setupAutoSubmitFilters();
   setupSeriesSwitch();
+  setupActiveTab();
 });
 
 // Sahifadagi tarjima qilingan matnlar <body data-i18n-...> atributlarida keladi
@@ -245,5 +246,15 @@ function setupFileInputs() {
       const file = input.files && input.files[0];
       name.textContent = file ? file.name : t("i18nNoFile", "Fayl tanlanmagan");
     });
+  });
+}
+
+// Yorliqlar qatori (.lt-tabs) telefonda sig'masa — tanlangan yorliqni ko'rinadigan joyga suramiz
+function setupActiveTab() {
+  document.querySelectorAll(".lt-tabs, .rp-pick").forEach((bar) => {
+    const on = bar.querySelector("a.on");
+    if (on && bar.scrollWidth > bar.clientWidth) {
+      bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
+    }
   });
 }

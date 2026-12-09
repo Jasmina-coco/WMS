@@ -537,7 +537,7 @@ table.lt tbody tr:hover { background: #f8fafd; }
 .lt-cancelled::before { background: var(--danger); }
 
 /* Holat yorliqlari kartaning tepasida */
-.lt-tabs { display: flex; gap: 22px; padding: 0 20px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.lt-tabs { position: relative; display: flex; gap: 22px; padding: 0 20px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
 .lt-tabs a {
   display: inline-flex; align-items: center; gap: 6px; padding: 13px 0 11px;
   color: var(--muted); font-size: 14px; font-weight: 500; white-space: nowrap;
@@ -546,3 +546,84 @@ table.lt tbody tr:hover { background: #f8fafd; }
 .lt-tabs a:hover { color: var(--text); text-decoration: none; }
 .lt-tabs a.on { color: var(--text); border-bottom-color: var(--primary); }
 .lt-tabs span { font-size: 12.5px; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+/* ===== Hisobotlar sahifasi ("rp-" — faqat shu sahifa uchun) ===== */
+.rp-pick { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.rp-card {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--text); transition: border-color .15s, background .15s;
+}
+.rp-card:hover { border-color: #c5d3e8; text-decoration: none; }
+.rp-card.on { border-color: var(--primary); background: var(--primary-soft); box-shadow: inset 0 0 0 1px var(--primary); }
+.rp-ic {
+  flex: none; width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center;
+  background: var(--surface-2); color: var(--muted);
+}
+.rp-ic .icon { width: 20px; height: 20px; }
+.rp-card.on .rp-ic { background: var(--primary); color: #fff; }
+.rp-card-txt { display: grid; gap: 2px; min-width: 0; }
+.rp-card-txt strong { font-size: 14px; font-weight: 600; }
+.rp-card-txt small { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+
+.rp-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px;
+  padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.rp-bar select { width: auto; min-width: 200px; }
+.rp-presets { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-2); border-radius: var(--radius-sm); }
+.rp-presets a { padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.rp-presets a:hover { color: var(--text); text-decoration: none; }
+.rp-presets a.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(20, 33, 58, .12); }
+.rp-dates { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.rp-dates input { width: auto; }
+
+.rp-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.rp-tile {
+  display: grid; gap: 4px; padding: 16px 18px; min-width: 0;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.rp-tile-label { font-size: 13px; color: var(--muted); }
+.rp-tile-value { font-size: 26px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.rp-tile-value.txt { font-size: 18px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-tile-note { font-size: 12.5px; color: var(--muted); }
+
+.rp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 16px 20px 6px; }
+.rp-head h2 { margin: 0; font-size: 16px; }
+.rp-head span { font-size: 13px; color: var(--muted); }
+
+/* Katakdagi son + ingichka chiziq (eng katta qiymatga nisbatan) */
+.rp-val { display: inline-flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.rp-meter { width: 72px; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.rp-meter i { display: block; height: 100%; border-radius: 3px; }
+.rp-in i { background: var(--primary); }
+.rp-out i { background: var(--warning); }
+.rp-low i { background: var(--danger); }
+
+table.lt tfoot td { border-top: 1px solid var(--border); border-bottom: 0; font-weight: 600; }
+
+@media (max-width: 1100px) {
+  .rp-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .rp-pick { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .rp-card { flex: 0 0 190px; padding: 12px; }
+  .rp-card-txt small { display: none; }
+  /* Telefonda xulosalar bitta ixcham ro'yxat: nomi chapda, qiymati o'ngda */
+  .rp-sum { grid-template-columns: 1fr; gap: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .rp-tile {
+    grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px;
+    padding: 11px 14px; border: 0; border-radius: 0; border-bottom: 1px solid var(--border);
+  }
+  .rp-tile:last-child { border-bottom: 0; }
+  .rp-tile-value, .rp-tile-value.txt { grid-column: 2; grid-row: 1; font-size: 16px; max-width: 55vw; }
+  .rp-tile-note { grid-column: 1 / -1; }
+  .rp-bar { padding: 10px; }
+  .rp-dates { width: 100%; }
+  .rp-dates input { flex: 1; min-width: 0; }
+  .rp-meter { width: 40px; }
+}
+@media print {
+  .rp-sum { grid-template-columns: repeat(3, 1fr); }
+  .rp-tile { border-color: #ccc; }
+}
