@@ -11,13 +11,13 @@
   </div>
 </div>
 <div class="card table-wrap">
-  <table>
+  <table class="data">
     <thead><tr><th>{% translate "Nomi" %}</th><th>{% translate "Manzil" %}</th><th>{% translate "Holat" %}</th><th></th></tr></thead>
     <tbody>
     {% for warehouse in object_list %}
-      <tr>
-        <td><a href="{% url 'warehouses:locations' %}?warehouse={{ warehouse.pk }}">{{ warehouse.name }}</a></td>
-        <td>{{ warehouse.address|default:"—" }}</td>
+      <tr data-href="{% url 'warehouses:locations' %}?warehouse={{ warehouse.pk }}">
+        <td class="nowrap"><span class="wh-dot t{{ warehouse.pk|tone }}" aria-hidden="true"></span><a class="row-title" href="{% url 'warehouses:locations' %}?warehouse={{ warehouse.pk }}">{{ warehouse.name }}</a></td>
+        <td class="muted">{{ warehouse.address|default:"—" }}</td>
         <td>{% if warehouse.is_active %}<span class="badge badge-active">{% translate "Faol" %}</span>{% else %}<span class="badge">{% translate "Nofaol" %}</span>{% endif %}</td>
         <td class="right">{% if user|can:"warehouses.edit" %}<a href="{% url 'warehouses:edit' warehouse.pk %}">{% translate "Tahrirlash" %}</a>{% endif %}</td>
       </tr>

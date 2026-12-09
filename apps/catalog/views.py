@@ -3,18 +3,26 @@ from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
-from apps.core.mixins import CompanyScopedMixin, SafePaginationMixin
+from apps.core.mixins import CompanyScopedMixin, SafePaginationMixin, SortableMixin
 from apps.inventory.models import Stock, StockMovement
 
 from .forms import CategoryForm, ProductForm
 from .models import Category, Product
 
 
-class ProductListView(SafePaginationMixin, CompanyScopedMixin, ListView):
+class ProductListView(SafePaginationMixin, SortableMixin, CompanyScopedMixin, ListView):
     model = Product
     permission = "products.view"
     template_name = "catalog/product_list.html"
     paginate_by = 30
+    sort_fields = {
+        "sku": "sku",
+        "name": "name",
+        "category": "category__name",
+        "qty": "total_qty",
+        "min": "min_stock",
+    }
+    default_sort = "name"
 
     def get_queryset(self):
         qs = (
@@ -29,7 +37,7 @@ class ProductListView(SafePaginationMixin, CompanyScopedMixin, ListView):
         category = self.request.GET.get("category")
         if category:
             qs = qs.filter(category_id=category)
-        return qs.order_by("name", "pk")
+        return self.sort_queryset(qs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

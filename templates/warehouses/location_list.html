@@ -13,17 +13,23 @@
     {% for w in warehouses %}<option value="{{ w.pk }}" {% if request.GET.warehouse == w.pk|stringformat:"s" %}selected{% endif %}>{{ w.name }}</option>{% endfor %}
   </select>
   <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Kod bo‘yicha qidirish' %}" aria-label="{% translate 'Kod bo‘yicha qidirish' %}">
+  {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
   <button class="btn" type="submit">{% translate "Qidirish" %}</button>
 </form>
 <div class="card table-wrap">
-  <table>
-    <thead><tr><th>{% translate "Kod" %}</th><th>{% translate "Zona" %}</th><th>{% translate "Ombor" %}</th><th>{% translate "Holat" %}</th><th></th></tr></thead>
+  <table class="data">
+    <thead><tr>
+      {% translate "Kod" as l %}{% sort_th "code" l %}
+      {% translate "Zona" as l %}{% sort_th "zone" l %}
+      {% translate "Ombor" as l %}{% sort_th "warehouse" l %}
+      {% translate "Holat" as l %}{% sort_th "status" l %}<th></th>
+    </tr></thead>
     <tbody>
     {% for location in object_list %}
       <tr>
-        <td><strong>{{ location.code }}</strong></td>
+        <td><span class="code-chip">{{ location.code }}</span></td>
         <td>{{ location.zone|default:"—" }}</td>
-        <td>{{ location.warehouse.name }}</td>
+        <td class="nowrap"><span class="wh-dot t{{ location.warehouse_id|tone }}" aria-hidden="true"></span>{{ location.warehouse.name }}</td>
         <td>{% if location.is_active %}<span class="badge badge-active">{% translate "Faol" %}</span>{% else %}<span class="badge">{% translate "Nofaol" %}</span>{% endif %}</td>
         <td class="right">{% if user|can:"warehouses.edit" %}<a href="{% url 'warehouses:location_edit' location.pk %}">{% translate "Tahrirlash" %}</a>{% endif %}</td>
       </tr>
@@ -32,6 +38,6 @@
     {% endfor %}
     </tbody>
   </table>
+  {% include "_pagination.html" %}
 </div>
-{% include "_pagination.html" %}
 {% endblock %}

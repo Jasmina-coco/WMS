@@ -1,6 +1,10 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django import template
+from django.utils import timezone
+from django.utils.formats import date_format
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.formatting import plain_qty
@@ -38,7 +42,10 @@ def query_with(context, **kwargs):
     """Filtrlarni saqlagan holda sahifa raqamini almashtirish uchun."""
     params = context["request"].GET.copy()
     for key, value in kwargs.items():
-        params[key] = value
+        if value in ("", None):
+            params.pop(key, None)
+        else:
+            params[key] = value
     return params.urlencode()
 
 
@@ -88,3 +95,68 @@ def nav_section(context):
     return SECTION_BY_URL_NAME.get(resolved.url_name) or SECTION_BY_NAMESPACE.get(
         resolved.namespace, ""
     )
+
+
+@register.simple_tag(takes_context=True)
+def sort_th(context, key, label, first="asc", css=""):
+    """
+    Saralanadigan ustun sarlavhasi. View SortableMixin ishlatmasa (kontekstda
+    `sort` yo'q) oddiy sarlavha chiqadi — bitta shablon ikki joyda ishlatilsa ham bo'ladi.
+
+        {% sort_th "date" _("Sana") first="desc" %}
+    """
+    css_attr = format_html(' class="{}"', css) if css else ""
+    if "sort" not in context:
+        return format_html("<th{}>{}</th>", css_attr, label)
+    current = context.get("sort") or ""
+    active = current.lstrip("-") == key
+    if active:
+        descending = current.startswith("-")
+        next_sort = key if descending else f"-{key}"
+        aria = "descending" if descending else "ascending"
+        state = "desc" if descending else "asc"
+    else:
+        next_sort = f"-{key}" if first == "desc" else key
+        aria, state = "none", ""
+    params = context["request"].GET.copy()
+    params["sort"] = next_sort
+    params.pop("page", None)
+    return format_html(
+        '<th{} aria-sort="{}"><a class="th-sort{}" href="?{}">{}<span class="sort-ic" aria-hidden="true"></span></a></th>',
+        css_attr,
+        aria,
+        f" is-{state}" if state else "",
+        params.urlencode(),
+        label,
+    )
+
+
+@register.filter
+def day_label(value):
+    """Ro'yxatdagi sana guruhi: "Bugun", "Kecha" yoki "9 dekabr, chorshanba"."""
+    day = timezone.localtime(value).date()
+    today = timezone.localdate()
+    if day == today:
+        return _("Bugun")
+    if day == today - timedelta(days=1):
+        return _("Kecha")
+    fmt = "j E, l" if day.year == today.year else "j E Y, l"
+    return date_format(day, fmt).lower()
+
+
+@register.filter
+def initials(user):
+    """Avatar uchun bosh harflar: "Bobur Rahimov" -> "BR"."""
+    if not user:
+        return "?"
+    parts = [p for p in (user.first_name, user.last_name) if p] or [user.username]
+    return "".join(p[0] for p in parts[:2]).upper()
+
+
+@register.filter
+def tone(value, count=6):
+    """Bir xil odam/narsa har doim bir xil rangda: 0..count-1."""
+    try:
+        return int(value) % int(count)
+    except (TypeError, ValueError):
+        return 0

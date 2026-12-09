@@ -3,7 +3,7 @@ from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic import DetailView, ListView, TemplateView
 
-from apps.core.mixins import CompanyRequiredMixin, SafePaginationMixin
+from apps.core.mixins import CompanyRequiredMixin, SafePaginationMixin, SortableMixin
 from apps.inventory.services import StockError
 
 from . import services
@@ -73,24 +73,48 @@ class DocumentKindMixin(CompanyRequiredMixin):
         return context
 
 
-class DocumentListView(SafePaginationMixin, DocumentKindMixin, ListView):
+class DocumentListView(SafePaginationMixin, SortableMixin, DocumentKindMixin, ListView):
     template_name = "operations/document_list.html"
     context_object_name = "documents"
     paginate_by = 30
+    sort_fields = {
+        "number": "pk",
+        "date": "created_at",
+        "warehouse": "warehouse__name",
+        "partner": ("partner", "dest_warehouse__name"),
+        "lines": "line_count",
+        "status": (SortableMixin.in_order("status", ["draft", "picking", "done", "cancelled"]),),
+        "author": ("created_by__first_name", "created_by__last_name"),
+    }
+    default_sort = "-date"
 
-    def get_queryset(self):
-        qs = self.documents().select_related("warehouse", "dest_warehouse", "created_by")
-        status = self.request.GET.get("status")
-        if status:
-            qs = qs.filter(status=status)
+    def searched(self):
+        qs = self.documents()
         search = self.request.GET.get("q", "").strip()
         if search:
             qs = qs.filter(Q(number__icontains=search) | Q(partner__icontains=search))
         return qs
 
+    def get_queryset(self):
+        qs = self.searched().select_related("warehouse", "dest_warehouse", "created_by").annotate(
+            line_count=Count("lines")
+        )
+        status = self.request.GET.get("status")
+        if status:
+            qs = qs.filter(status=status)
+        return self.sort_queryset(qs)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["statuses"] = Document.Status.choices
+        # Holat tugmalarida nechta hujjat borligi (qidiruv hisobga olinadi)
+        counts = dict(self.searched().order_by().values_list("status").annotate(n=Count("pk")))
+        statuses = [
+            (value, label, counts.get(value, 0))
+            for value, label in Document.Status.choices
+            if value != Document.Status.PICKING or self.kind == Document.Kind.SHIPMENT
+        ]
+        context["statuses"] = statuses
+        context["status_total"] = sum(counts.values())
         context["can_create"] = self.can("create")
         return context
 
@@ -265,13 +289,26 @@ class CountMixin(CompanyRequiredMixin):
         )
 
 
-class CountListView(SafePaginationMixin, CountMixin, ListView):
+class CountListView(SafePaginationMixin, SortableMixin, CountMixin, ListView):
     template_name = "operations/count_list.html"
     context_object_name = "counts"
     paginate_by = 30
+    sort_fields = {
+        "number": "pk",
+        "date": "created_at",
+        "warehouse": "warehouse__name",
+        "zone": "zone",
+        "status": (SortableMixin.in_order("status", ["open", "finished"]),),
+        "author": ("created_by__first_name", "created_by__last_name"),
+    }
+    default_sort = "-date"
 
     def get_queryset(self):
-        return self.counts().select_related("warehouse", "created_by")
+        qs = self.counts().select_related("warehouse", "created_by").annotate(
+            line_total=Count("lines"),
+            line_done=Count("lines", filter=Q(lines__counted_quantity__isnull=False)),
+        )
+        return self.sort_queryset(qs)
 
 
 class CountCreateView(CountMixin, TemplateView):

@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupFileInputs();
   setupAutoSubmitFilters();
   setupSeriesSwitch();
+  setupRowLinks();
 });
 
 // Sahifadagi tarjima qilingan matnlar <body data-i18n-...> atributlarida keladi
@@ -244,6 +245,23 @@ function setupFileInputs() {
     input.addEventListener("change", () => {
       const file = input.files && input.files[0];
       name.textContent = file ? file.name : t("i18nNoFile", "Fayl tanlanmagan");
+    });
+  });
+}
+
+
+// Jadval qatorining istalgan joyini bosish — hujjatni ochadi.
+// Ichidagi havola/tugma o'zi ishlaydi; matnni belgilayotganda ochilmaydi.
+function setupRowLinks() {
+  document.querySelectorAll("tr[data-href]").forEach((row) => {
+    row.addEventListener("click", (event) => {
+      if (event.target.closest("a, button, input, select, label")) return;
+      if (window.getSelection().toString()) return;
+      if (event.metaKey || event.ctrlKey) {
+        window.open(row.dataset.href, "_blank");
+      } else {
+        window.location.href = row.dataset.href;
+      }
     });
   });
 }
