@@ -16,32 +16,43 @@
     <option value="">{% translate "Barcha kategoriyalar" %}</option>
     {% for c in categories %}<option value="{{ c.pk }}" {% if request.GET.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
   </select>
-  {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
+  <select name="sort" aria-label="{% translate 'Saralash' %}">
+    {% for value, label in sort_options %}<option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  {% if request.GET.level %}<input type="hidden" name="level" value="{{ request.GET.level }}">{% endif %}
   <button class="btn" type="submit">{% translate "Qidirish" %}</button>
 </form>
-<div class="card table-wrap">
-  <table class="lt">
-    <thead><tr>
-      {% sort_th "sku" "SKU" %}
-      {% translate "Nomi" as l %}{% sort_th "name" l %}
-      {% translate "Kategoriya" as l %}{% sort_th "category" l %}
-      {% translate "Qoldiq" as l %}{% sort_th "qty" l first="desc" css="num" %}
-      {% translate "Minimal" as l %}{% sort_th "min" l first="desc" css="num" %}
-    </tr></thead>
-    <tbody>
-    {% for product in object_list %}
-      <tr>
-        <td class="nowrap muted">{{ product.sku }}</td>
-        <td><a href="{% url 'catalog:product_detail' product.pk %}">{{ product.name }}</a>{% if not product.is_active %} <span class="badge">{% translate "Nofaol" %}</span>{% endif %}</td>
-        <td>{{ product.category|default:"—" }}</td>
-        <td class="num {% if product.min_stock and product.total_qty|default:0 < product.min_stock %}minus{% endif %}">{{ product.total_qty|qty }} {{ product.get_unit_display }}</td>
-        <td class="num muted">{{ product.min_stock|qty }}</td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="5" class="empty">{% translate "Tovarlar topilmadi." %}</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+
+{# Qoldiq holati bo'yicha filtr (yorliqdagi son — nechta tovar) #}
+<nav class="lt-tabs pc-tabs" aria-label="{% translate 'Qoldiq holati' %}">
+  <a href="?{% query_with level='' page='' %}"{% if not request.GET.level %} class="on" aria-current="true"{% endif %}>{% translate "Barchasi" %}<span>{{ level_total }}</span></a>
+  {% for value, label, n in levels %}
+    <a href="?{% query_with level=value page='' %}"{% if request.GET.level == value %} class="on" aria-current="true"{% endif %}>{{ label }}<span{% if n and value != "ok" %} class="pc-n-{{ value }}"{% endif %}>{{ n }}</span></a>
+  {% endfor %}
+</nav>
+
+{# Har tovar — alohida karta. Barcha nomlar "pc-" bilan: boshqa uslublar bilan to'qnashmaydi #}
+<div class="pc-grid">
+  {% for product in object_list %}
+    <a class="pc-card pc-{{ product.level }}{% if not product.is_active %} pc-off{% endif %}" href="{% url 'catalog:product_detail' product.pk %}">
+      <div class="pc-top">
+        <span class="pc-cat">{% if product.category %}{{ product.category }}{% else %}{% translate "Kategoriyasiz" %}{% endif %}</span>
+        <span class="pc-sku">{{ product.sku }}</span>
+      </div>
+      <div class="pc-name">{{ product.name }}</div>
+      <div class="pc-qty"><strong>{{ product.total_qty|qty }}</strong> <span>{{ product.get_unit_display }}</span></div>
+      <div class="pc-bar" aria-hidden="true"><i style="width:{{ product.fill }}%"></i></div>
+      <div class="pc-note">
+        {% if not product.is_active %}{% translate "Nofaol tovar" %}
+        {% elif product.level == "out" %}{% translate "Tugagan" %}{% if product.min_stock %} · {% blocktranslate with n=product.min_stock|qty %}minimal {{ n }}{% endblocktranslate %}{% endif %}
+        {% elif product.level == "low" %}{% blocktranslate with n=product.min_stock|qty %}minimal {{ n }}{% endblocktranslate %} · {% blocktranslate with n=product.shortage|qty unit=product.get_unit_display %}{{ n }} {{ unit }} kam{% endblocktranslate %}
+        {% elif product.min_stock %}{% blocktranslate with n=product.min_stock|qty %}minimal {{ n }}{% endblocktranslate %} · {% translate "yetarli" %}
+        {% else %}{% translate "minimal belgilanmagan" %}{% endif %}
+      </div>
+    </a>
+  {% empty %}
+    <div class="card empty pc-empty">{% if request.GET.q or request.GET.category or request.GET.level %}{% translate "Bu shart bo'yicha tovar topilmadi." %}{% else %}{% translate "Tovarlar topilmadi." %}{% endif %}</div>
+  {% endfor %}
 </div>
 {% include "_pagination.html" %}
 {% endblock %}

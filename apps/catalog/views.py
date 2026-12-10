@@ -1,4 +1,7 @@
-from django.db.models import Q, Sum
+from collections import Counter
+
+from django.db.models import Case, DecimalField, F, Q, Sum, Value, When
+from django.db.models.functions import Coalesce
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
@@ -14,7 +17,7 @@ class ProductListView(SafePaginationMixin, SortableMixin, CompanyScopedMixin, Li
     model = Product
     permission = "products.view"
     template_name = "catalog/product_list.html"
-    paginate_by = 30
+    paginate_by = 24  # kartalar 2/3/4 ustunda teng qatorlar bo'lishi uchun
     sort_fields = {
         "sku": "sku",
         "name": "name",
@@ -23,13 +26,28 @@ class ProductListView(SafePaginationMixin, SortableMixin, CompanyScopedMixin, Li
         "min": "min_stock",
     }
     default_sort = "name"
+    LEVELS = {
+        "ok": _("Yetarli"),
+        "low": _("Kam qolgan"),
+        "out": _("Tugagan"),
+    }
 
     def get_queryset(self):
         qs = (
             super()
             .get_queryset()
             .select_related("category")
-            .annotate(total_qty=Sum("stock__quantity"))
+            .annotate(
+                total_qty=Coalesce(Sum("stock__quantity"), Value(0), output_field=DecimalField())
+            )
+            # Qoldiq darajasi: tugagan / kam qolgan (minimaldan past) / yetarli
+            .annotate(
+                level=Case(
+                    When(total_qty__lte=0, then=Value("out")),
+                    When(min_stock__gt=0, total_qty__lt=F("min_stock"), then=Value("low")),
+                    default=Value("ok"),
+                )
+            )
         )
         search = self.request.GET.get("q", "").strip()
         if search:
@@ -37,12 +55,41 @@ class ProductListView(SafePaginationMixin, SortableMixin, CompanyScopedMixin, Li
         category = self.request.GET.get("category")
         if category:
             qs = qs.filter(category_id=category)
+        # Yorliqlardagi sonlar holat filtri qo'llanishidan oldingi ro'yxat bo'yicha
+        self.level_counts = Counter(qs.order_by().values_list("level", flat=True))
+        level = self.request.GET.get("level")
+        if level in self.LEVELS:
+            qs = qs.filter(level=level)
         return self.sort_queryset(qs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["categories"] = Category.objects.for_company(self.request.company)
+        counts = self.level_counts
+        context["levels"] = [(key, label, counts.get(key, 0)) for key, label in self.LEVELS.items()]
+        context["level_total"] = sum(counts.values())
+        context["sort_options"] = [
+            ("name", _("Nomi bo'yicha")),
+            ("qty", _("Qoldiq: kamdan ko'pga")),
+            ("-qty", _("Qoldiq: ko'pdan kamga")),
+            ("category", _("Kategoriya bo'yicha")),
+        ]
+        for product in context["object_list"]:
+            product.fill = self.fill_percent(product)
+            product.shortage = max(product.min_stock - product.total_qty, 0)
         return context
+
+    @staticmethod
+    def fill_percent(product):
+        """
+        Kartadagi chiziq uzunligi (%). Minimalning 4 baravari "to'la" deb olinadi:
+        minimal chegarasi chiziqning chorak qismiga to'g'ri keladi.
+        """
+        if product.total_qty <= 0:
+            return 0
+        if not product.min_stock:
+            return 100
+        return min(100, max(4, round(product.total_qty / (product.min_stock * 4) * 100)))
 
 
 class ProductDetailView(CompanyScopedMixin, DetailView):

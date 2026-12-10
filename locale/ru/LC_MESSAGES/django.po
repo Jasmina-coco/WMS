@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 01:12+0500\n"
+"POT-Creation-Date: 2026-12-10 01:56+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -90,8 +90,7 @@ msgstr "Введите пароль для нового сотрудника."
 #: apps/accounts/models.py:12 apps/accounts/models.py:34
 #: apps/catalog/models.py:10 apps/catalog/models.py:31
 #: apps/warehouses/models.py:8 templates/accounts/role_list.html:13
-#: templates/catalog/category_list.html:12
-#: templates/catalog/product_list.html:26 templates/panel/company_list.html:11
+#: templates/catalog/category_list.html:12 templates/panel/company_list.html:11
 #: templates/warehouses/warehouse_list.html:15
 msgid "Nomi"
 msgstr "Название"
@@ -191,10 +190,9 @@ msgstr "кор"
 msgid "SKU (artikul)"
 msgstr "SKU (артикул)"
 
-#: apps/catalog/models.py:33 apps/catalog/views.py:91
+#: apps/catalog/models.py:33 apps/catalog/views.py:138
 #: templates/catalog/product_detail.html:17
 #: templates/catalog/product_list.html:15
-#: templates/catalog/product_list.html:27
 msgid "Kategoriya"
 msgstr "Категория"
 
@@ -214,7 +212,35 @@ msgstr "Минимальный остаток"
 msgid "Rasm"
 msgstr "Изображение"
 
-#: apps/catalog/views.py:68 apps/operations/forms.py:74
+#: apps/catalog/views.py:30
+msgid "Yetarli"
+msgstr "Достаточно"
+
+#: apps/catalog/views.py:31
+msgid "Kam qolgan"
+msgstr "Мало"
+
+#: apps/catalog/views.py:32 templates/catalog/product_list.html:47
+msgid "Tugagan"
+msgstr "Закончился"
+
+#: apps/catalog/views.py:72
+msgid "Nomi bo'yicha"
+msgstr "По названию"
+
+#: apps/catalog/views.py:73
+msgid "Qoldiq: kamdan ko'pga"
+msgstr "Остаток: по возрастанию"
+
+#: apps/catalog/views.py:74
+msgid "Qoldiq: ko'pdan kamga"
+msgstr "Остаток: по убыванию"
+
+#: apps/catalog/views.py:75
+msgid "Kategoriya bo'yicha"
+msgstr "По категории"
+
+#: apps/catalog/views.py:115 apps/operations/forms.py:74
 #: apps/operations/forms.py:270 apps/operations/models.py:88
 #: apps/reports/views.py:267 apps/reports/views.py:281
 #: apps/reports/views.py:294 templates/inventory/_movements_table.html:5
@@ -903,12 +929,11 @@ msgstr "Пришло"
 msgid "Chiqdi"
 msgstr "Ушло"
 
-#: apps/reports/views.py:294 templates/catalog/product_list.html:28
-#: templates/inventory/_movements_table.html:10
+#: apps/reports/views.py:294 templates/inventory/_movements_table.html:10
 msgid "Qoldiq"
 msgstr "Остаток"
 
-#: apps/reports/views.py:294 templates/catalog/product_list.html:29
+#: apps/reports/views.py:294
 msgid "Minimal"
 msgstr "Минимум"
 
@@ -1166,7 +1191,7 @@ msgstr "Система управления складом"
 msgid "Tovar, SKU yoki shtrix-kod..."
 msgstr "Товар, SKU или штрихкод..."
 
-#: templates/app_base.html:86 templates/catalog/product_list.html:20
+#: templates/app_base.html:86 templates/catalog/product_list.html:23
 #: templates/inventory/movement_list.html:14
 #: templates/inventory/stock_list.html:14
 #: templates/operations/document_list.html:14 templates/panel/lead_list.html:12
@@ -1220,13 +1245,52 @@ msgstr "Название, SKU или штрихкод"
 msgid "Barcha kategoriyalar"
 msgstr "Все категории"
 
-#: templates/catalog/product_list.html:35
-#: templates/warehouses/location_list.html:33
-#: templates/warehouses/warehouse_list.html:21
-msgid "Nofaol"
-msgstr "Неактивен"
+#: templates/catalog/product_list.html:19
+msgid "Saralash"
+msgstr "Сортировка"
 
-#: templates/catalog/product_list.html:41
+#: templates/catalog/product_list.html:27
+msgid "Qoldiq holati"
+msgstr "Уровень остатка"
+
+#: templates/catalog/product_list.html:28
+#: templates/operations/document_list.html:19
+msgid "Barchasi"
+msgstr "Все"
+
+#: templates/catalog/product_list.html:39
+msgid "Kategoriyasiz"
+msgstr "Без категории"
+
+#: templates/catalog/product_list.html:46
+msgid "Nofaol tovar"
+msgstr "Неактивный товар"
+
+#: templates/catalog/product_list.html:47
+#: templates/catalog/product_list.html:48
+#: templates/catalog/product_list.html:49
+#, python-format
+msgid "minimal %(n)s"
+msgstr "минимум %(n)s"
+
+#: templates/catalog/product_list.html:48
+#, python-format
+msgid "%(n)s %(unit)s kam"
+msgstr "не хватает %(n)s %(unit)s"
+
+#: templates/catalog/product_list.html:49
+msgid "yetarli"
+msgstr "достаточно"
+
+#: templates/catalog/product_list.html:50
+msgid "minimal belgilanmagan"
+msgstr "минимум не задан"
+
+#: templates/catalog/product_list.html:54
+msgid "Bu shart bo'yicha tovar topilmadi."
+msgstr "По этому условию товаров не найдено."
+
+#: templates/catalog/product_list.html:54
 msgid "Tovarlar topilmadi."
 msgstr "Товары не найдены."
 
@@ -1784,10 +1848,6 @@ msgstr "Новый документ"
 msgid "Raqam yoki kontragent"
 msgstr "Номер или контрагент"
 
-#: templates/operations/document_list.html:19
-msgid "Barchasi"
-msgstr "Все"
-
 #: templates/operations/document_list.html:31
 msgid "Yaratgan"
 msgstr "Создал"
@@ -2186,6 +2246,11 @@ msgstr "Добавить ячейку"
 #: templates/warehouses/location_list.html:15
 msgid "Kod bo‘yicha qidirish"
 msgstr "Поиск по коду"
+
+#: templates/warehouses/location_list.html:33
+#: templates/warehouses/warehouse_list.html:21
+msgid "Nofaol"
+msgstr "Неактивен"
 
 #: templates/warehouses/location_list.html:37
 msgid "Joylar topilmadi."
