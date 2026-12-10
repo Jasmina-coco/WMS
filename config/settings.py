@@ -196,7 +196,7 @@ SITE_NAME = env("SITE_NAME", "OmborHub")
 # Qidiruv tizimlarida saytni tasdiqlash kodlari (Google Search Console, Yandex Webmaster).
 # Kod o'sha xizmatlarning "HTML-teg" usulidan olinadi va serverdagi .env ga yoziladi.
 GOOGLE_SITE_VERIFICATION = env("GOOGLE_SITE_VERIFICATION")
-YANDEX_VERIFICATION = env("YANDEX_VERIFICATION")
+YANDEX_VERIFICATION = env("YANDEX_VERIFICATION", "fe9ea3015bd3262a")
 CONTACT_PHONE = env("CONTACT_PHONE")
 CONTACT_EMAIL = env("CONTACT_EMAIL")
 
