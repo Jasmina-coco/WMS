@@ -9,6 +9,10 @@
 <meta property="og:title" content="{{ SITE_NAME }} — {% translate 'omborlarni boshqarish tizimi' %}">
 <meta property="og:description" content="{% translate 'Omborlar, qoldiqlar, kirim-chiqim va inventarizatsiyani bitta tizimda boshqaring.' %}">
 <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}/">
+{% if GOOGLE_SITE_VERIFICATION %}<meta name="google-site-verification" content="{{ GOOGLE_SITE_VERIFICATION }}">{% endif %}
+{% if YANDEX_VERIFICATION %}<meta name="yandex-verification" content="{{ YANDEX_VERIFICATION }}">{% endif %}
+{# Qidiruv tizimlari uchun: sayt nomi va manzili (Google natijada "OmborHub" deb ko'rsatishi uchun) #}
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "{{ SITE_NAME }}", "alternateName": ["{{ request.get_host }}", "{{ SITE_NAME }} WMS"], "url": "{{ request.scheme }}://{{ request.get_host }}/"}</script>
 <link rel="stylesheet" href="{% static 'css/landing.css' %}">
 {% endblock %}
 

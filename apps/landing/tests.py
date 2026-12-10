@@ -24,6 +24,16 @@ class SeoTests(TestCase):
             response.content.decode(), "google-site-verification: google07cedd02fcf117f8.html"
         )
 
+    @override_settings(GOOGLE_SITE_VERIFICATION="g-kod", YANDEX_VERIFICATION="y-kod")
+    def test_verification_tags(self):
+        page = self.client.get(reverse("landing:home"))
+        self.assertContains(page, '<meta name="google-site-verification" content="g-kod">')
+        self.assertContains(page, '<meta name="yandex-verification" content="y-kod">')
+        self.assertContains(page, '"@type": "WebSite"')
+
+    def test_no_empty_verification_tags(self):
+        self.assertNotContains(self.client.get(reverse("landing:home")), "site-verification")
+
     def test_sitemap_lists_landing(self):
         response = self.client.get("/sitemap.xml")
         self.assertEqual(response.status_code, 200)

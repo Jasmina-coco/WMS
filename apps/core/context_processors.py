@@ -6,6 +6,8 @@ def site(request):
         "SITE_NAME": settings.SITE_NAME,
         "CONTACT_PHONE": settings.CONTACT_PHONE,
         "CONTACT_EMAIL": settings.CONTACT_EMAIL,
+        "GOOGLE_SITE_VERIFICATION": settings.GOOGLE_SITE_VERIFICATION,
+        "YANDEX_VERIFICATION": settings.YANDEX_VERIFICATION,
     }
     # Platforma admini menyusida yangi arizalar sonini ko'rsatamiz
     user = getattr(request, "user", None)

@@ -193,6 +193,10 @@ APP_VERSION = env("APP_VERSION", "local")
 
 # Landing va sayt ma'lumotlari — bir joydan boshqariladi
 SITE_NAME = env("SITE_NAME", "OmborHub")
+# Qidiruv tizimlarida saytni tasdiqlash kodlari (Google Search Console, Yandex Webmaster).
+# Kod o'sha xizmatlarning "HTML-teg" usulidan olinadi va serverdagi .env ga yoziladi.
+GOOGLE_SITE_VERIFICATION = env("GOOGLE_SITE_VERIFICATION")
+YANDEX_VERIFICATION = env("YANDEX_VERIFICATION")
 CONTACT_PHONE = env("CONTACT_PHONE")
 CONTACT_EMAIL = env("CONTACT_EMAIL")
 
