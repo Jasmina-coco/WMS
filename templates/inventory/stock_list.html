@@ -3,16 +3,32 @@
 {% block top_title %}{% translate "Qoldiqlar" %}{% endblock %}
 {% block title %}{% translate "Qoldiqlar" %} — {{ SITE_NAME }}{% endblock %}
 {% block content %}
-<div class="page-head"><h1>{% translate "Qoldiqlar" %}</h1></div>
+<div class="page-head">
+  <h1>{% translate "Qoldiqlar" %}</h1>
+  {# Ko'rinish: tovar kartalari yoki har bir joy alohida qatorda #}
+  <div class="sk-switch" role="group" aria-label="{% translate "Ko'rinish" %}">
+    <a href="?{% query_with view='' sort='' page='' %}"{% if not by_location %} class="on" aria-current="true"{% endif %}>{% translate "Tovarlar bo'yicha" %}</a>
+    <a href="?{% query_with view='joy' sort='' page='' %}"{% if by_location %} class="on" aria-current="true"{% endif %}>{% translate "Joylar bo'yicha" %}</a>
+  </div>
+</div>
 <form class="filters" method="get">
+  {% if by_location %}<input type="hidden" name="view" value="joy">{% endif %}
   <select name="warehouse" aria-label="{% translate "Ombor" %}">
     <option value="">{% translate "Barcha omborlar" %}</option>
     {% for w in warehouses %}<option value="{{ w.pk }}" {% if request.GET.warehouse == w.pk|stringformat:"s" %}selected{% endif %}>{{ w.name }}</option>{% endfor %}
   </select>
   <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Tovar, SKU yoki joy kodi' %}" aria-label="{% translate 'Tovar, SKU yoki joy kodi' %}">
-  {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
+  {% if by_location %}
+    {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
+  {% else %}
+    <select name="sort" aria-label="{% translate 'Saralash' %}">
+      {% for value, label in group_sorts %}<option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  {% endif %}
   <button class="btn" type="submit">{% translate "Qidirish" %}</button>
 </form>
+
+{% if by_location %}
 <div class="card table-wrap">
   <table class="lt">
     <thead><tr>
@@ -37,5 +53,33 @@
     </tbody>
   </table>
 </div>
+{% else %}
+{% if legend|length > 1 %}
+<div class="sk-legend">{% for name, tone in legend %}<span><i class="sk-t{{ tone }}"></i>{{ name }}</span>{% endfor %}</div>
+{% endif %}
+{# Har tovar — bitta karta. Barcha nomlar "sk-" bilan: boshqa uslublar bilan to'qnashmaydi #}
+<div class="sk-grid">
+  {% for g in rows %}{% with p=g.product %}
+    <a class="sk-card" href="{% url 'catalog:product_detail' p.pk %}">
+      <div class="sk-top">
+        <span class="sk-name">{{ p.name }}</span>
+        <span class="sk-sku">{{ p.sku }}</span>
+      </div>
+      <div class="sk-qty"><strong>{{ g.total|qty }}</strong> <span>{{ p.get_unit_display }}</span>
+        <em>{% blocktranslate count n=g.places %}{{ n }} ta joyda{% plural %}{{ n }} ta joyda{% endblocktranslate %}</em></div>
+      <div class="sk-split" aria-hidden="true">{% for name, qty, pct, tone in g.split %}<i class="sk-t{{ tone }}" style="width:{{ pct }}%"></i>{% endfor %}</div>
+      <ul class="sk-wh">
+        {% for name, qty, pct, tone in g.split %}<li><span><i class="sk-t{{ tone }}"></i>{{ name }}</span><b>{{ qty|qty }}</b></li>{% endfor %}
+      </ul>
+      <div class="sk-locs">
+        {% for code, wh, qty, tone in g.locations|slice:":4" %}<span class="sk-loc" title="{{ wh }}"><i class="sk-t{{ tone }}"></i>{{ code }} · {{ qty|qty }}</span>{% endfor %}
+        {% if g.places > 4 %}<span class="sk-more">{% blocktranslate with n=g.places|add:"-4" %}+{{ n }} joy{% endblocktranslate %}</span>{% endif %}
+      </div>
+    </a>
+  {% endwith %}{% empty %}
+    <div class="card empty sk-empty">{% if request.GET.q or request.GET.warehouse %}{% translate "Bu shart bo'yicha qoldiq topilmadi." %}{% else %}{% translate "Qoldiq yo'q." %}{% endif %}</div>
+  {% endfor %}
+</div>
+{% endif %}
 {% include "_pagination.html" %}
 {% endblock %}

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 01:56+0500\n"
+"POT-Creation-Date: 2026-12-10 09:14+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -224,15 +224,15 @@ msgstr "Мало"
 msgid "Tugagan"
 msgstr "Закончился"
 
-#: apps/catalog/views.py:72
+#: apps/catalog/views.py:72 apps/inventory/views.py:47
 msgid "Nomi bo'yicha"
 msgstr "По названию"
 
-#: apps/catalog/views.py:73
+#: apps/catalog/views.py:73 apps/inventory/views.py:49
 msgid "Qoldiq: kamdan ko'pga"
 msgstr "Остаток: по возрастанию"
 
-#: apps/catalog/views.py:74
+#: apps/catalog/views.py:74 apps/inventory/views.py:48
 msgid "Qoldiq: ko'pdan kamga"
 msgstr "Остаток: по убыванию"
 
@@ -244,7 +244,7 @@ msgstr "По категории"
 #: apps/operations/forms.py:270 apps/operations/models.py:88
 #: apps/reports/views.py:267 apps/reports/views.py:281
 #: apps/reports/views.py:294 templates/inventory/_movements_table.html:5
-#: templates/inventory/stock_list.html:20 templates/operations/_line_row.html:3
+#: templates/inventory/stock_list.html:36 templates/operations/_line_row.html:3
 #: templates/operations/count_detail.html:28
 #: templates/operations/document_detail.html:57
 #: templates/operations/document_form.html:34
@@ -287,7 +287,7 @@ msgstr "Товары"
 
 #: apps/core/permissions.py:27 apps/reports/views.py:82
 #: templates/app_base.html:33 templates/inventory/stock_list.html:3
-#: templates/inventory/stock_list.html:4 templates/inventory/stock_list.html:6
+#: templates/inventory/stock_list.html:4 templates/inventory/stock_list.html:7
 msgid "Qoldiqlar"
 msgstr "Остатки"
 
@@ -375,7 +375,8 @@ msgstr "Операции"
 #: apps/operations/models.py:140 apps/reports/views.py:267
 #: apps/warehouses/models.py:29 apps/warehouses/views.py:22
 #: templates/app_base.html:31 templates/catalog/product_detail.html:26
-#: templates/inventory/stock_list.html:8 templates/inventory/stock_list.html:21
+#: templates/inventory/stock_list.html:16
+#: templates/inventory/stock_list.html:37
 #: templates/operations/count_detail.html:15
 #: templates/operations/count_list.html:15
 #: templates/operations/document_detail.html:40
@@ -442,6 +443,10 @@ msgstr ""
 "%(product)s: в ячейке %(location)s недостаточно остатка (есть: %(have)s, "
 "нужно: %(need)s)"
 
+#: apps/inventory/views.py:50
+msgid "Joylar soni bo'yicha"
+msgstr "По количеству мест"
+
 #: apps/landing/forms.py:28
 msgid "Telefon raqamini to'g'ri kiriting."
 msgstr "Введите корректный номер телефона."
@@ -502,7 +507,7 @@ msgstr "Клиент / адрес"
 #: apps/operations/models.py:98 apps/reports/views.py:267
 #: templates/catalog/product_detail.html:26
 #: templates/inventory/_movements_table.html:6
-#: templates/inventory/stock_list.html:22 templates/operations/_line_row.html:7
+#: templates/inventory/stock_list.html:38 templates/operations/_line_row.html:7
 #: templates/operations/count_detail.html:28
 #: templates/operations/document_detail.html:58
 #: templates/operations/document_form.html:35
@@ -519,7 +524,7 @@ msgstr "Куда"
 
 #: apps/operations/forms.py:77 apps/operations/models.py:91
 #: apps/reports/views.py:267 templates/catalog/product_detail.html:26
-#: templates/inventory/stock_list.html:23 templates/operations/_line_row.html:9
+#: templates/inventory/stock_list.html:39 templates/operations/_line_row.html:9
 #: templates/operations/document_detail.html:60
 #: templates/operations/document_form.html:37
 #: templates/operations/document_print.html:32
@@ -1193,7 +1198,7 @@ msgstr "Товар, SKU или штрихкод..."
 
 #: templates/app_base.html:86 templates/catalog/product_list.html:23
 #: templates/inventory/movement_list.html:14
-#: templates/inventory/stock_list.html:14
+#: templates/inventory/stock_list.html:28
 #: templates/operations/document_list.html:14 templates/panel/lead_list.html:12
 #: templates/warehouses/location_list.html:17
 msgid "Qidirish"
@@ -1246,6 +1251,7 @@ msgid "Barcha kategoriyalar"
 msgstr "Все категории"
 
 #: templates/catalog/product_list.html:19
+#: templates/inventory/stock_list.html:24
 msgid "Saralash"
 msgstr "Сортировка"
 
@@ -1327,18 +1333,49 @@ msgstr "Все типы"
 msgid "Tovar yoki hujjat raqami"
 msgstr "Товар или номер документа"
 
-#: templates/inventory/stock_list.html:9 templates/reports/report.html:39
+#: templates/inventory/stock_list.html:9
+msgid "Ko'rinish"
+msgstr "Вид"
+
+#: templates/inventory/stock_list.html:10
+msgid "Tovarlar bo'yicha"
+msgstr "По товарам"
+
+#: templates/inventory/stock_list.html:11
+msgid "Joylar bo'yicha"
+msgstr "По местам"
+
+#: templates/inventory/stock_list.html:17 templates/reports/report.html:39
 #: templates/warehouses/location_list.html:12
 msgid "Barcha omborlar"
 msgstr "Все склады"
 
-#: templates/inventory/stock_list.html:12
+#: templates/inventory/stock_list.html:20
 msgid "Tovar, SKU yoki joy kodi"
 msgstr "Товар, SKU или код ячейки"
 
-#: templates/inventory/stock_list.html:35
+#: templates/inventory/stock_list.html:51
+#: templates/inventory/stock_list.html:80
 msgid "Qoldiq yo'q."
 msgstr "Остатков нет."
+
+#: templates/inventory/stock_list.html:69
+#, python-format
+msgid "%(n)s ta joyda"
+msgid_plural "%(n)s ta joyda"
+msgstr[0] "в %(n)s месте"
+msgstr[1] "в %(n)s местах"
+msgstr[2] "в %(n)s местах"
+msgstr[3] "в %(n)s местах"
+
+#: templates/inventory/stock_list.html:76
+#, python-format
+msgid "+%(n)s joy"
+msgstr "+%(n)s мест"
+
+#: templates/inventory/stock_list.html:80
+msgid "Bu shart bo'yicha qoldiq topilmadi."
+msgstr "По этому условию остатков не найдено."
 
 #: templates/landing/home.html:3 templates/landing/home.html:9
 msgid "omborlarni boshqarish tizimi"

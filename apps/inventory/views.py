@@ -1,4 +1,5 @@
 from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import ListView
 
 from apps.core.mixins import PermissionMixin, SafePaginationMixin, SortableMixin
@@ -37,11 +38,72 @@ class StockListView(SafePaginationMixin, SortableMixin, PermissionMixin, ListVie
                 | Q(product__sku__icontains=search)
                 | Q(location__code__icontains=search)
             )
+        if not self.by_location:
+            return self.group_by_product(qs)
         return self.sort_queryset(qs)
+
+    # Tovar kartalari uchun saralash variantlari
+    GROUP_SORTS = {
+        "product": (_("Nomi bo'yicha"), lambda g: (g["product"].name.lower(),), False),
+        "-total": (_("Qoldiq: ko'pdan kamga"), lambda g: (g["total"],), True),
+        "total": (_("Qoldiq: kamdan ko'pga"), lambda g: (g["total"],), False),
+        "-places": (_("Joylar soni bo'yicha"), lambda g: (g["places"],), True),
+    }
+
+    @property
+    def by_location(self):
+        """?view=joy — har bir joy alohida qatorda (eski jadval). Aks holda tovar kartalari."""
+        return self.request.GET.get("view") == "joy"
+
+    def get_paginate_by(self, queryset):
+        return 50 if self.by_location else 24
+
+    def current_sort(self):
+        if self.by_location:
+            return super().current_sort()
+        raw = self.request.GET.get("sort", "")
+        return raw if raw in self.GROUP_SORTS else "product"
+
+    def warehouse_tones(self):
+        """Har bir omborga doimiy rang (0..3) — barcha kartalarda bir xil bo'lsin."""
+        warehouses = self.request.user.allowed_warehouses().order_by("pk")
+        return {w.name: i % 4 for i, w in enumerate(warehouses)}
+
+    def group_by_product(self, qs):
+        """
+        Bir tovar bir nechta joyda tursa ham bitta kartaga yig'iladi: jami qoldiq,
+        omborlar bo'yicha taqsimot va joylar ro'yxati (ko'pidan kamiga).
+        """
+        tones = self.warehouse_tones()
+        groups = {}
+        for row in qs.order_by():
+            g = groups.setdefault(
+                row.product_id,
+                {"product": row.product, "total": 0, "warehouses": {}, "locations": []},
+            )
+            g["total"] += row.quantity
+            wh = row.location.warehouse.name
+            g["warehouses"][wh] = g["warehouses"].get(wh, 0) + row.quantity
+            g["locations"].append((row.location.code, wh, row.quantity, tones.get(wh, 0)))
+        result = []
+        for g in groups.values():
+            g["places"] = len(g["locations"])
+            g["locations"].sort(key=lambda loc: -loc[2])
+            g["split"] = [
+                (name, qty, round(qty / g["total"] * 100) if g["total"] else 0, tones.get(name, 0))
+                for name, qty in sorted(g["warehouses"].items(), key=lambda kv: -kv[1])
+            ]
+            result.append(g)
+        _label, key, reverse = self.GROUP_SORTS[self.current_sort()]
+        result.sort(key=key, reverse=reverse)
+        return result
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["warehouses"] = self.request.user.allowed_warehouses()
+        context["by_location"] = self.by_location
+        context["group_sorts"] = [(key, item[0]) for key, item in self.GROUP_SORTS.items()]
+        context["legend"] = list(self.warehouse_tones().items())
         return context
 
 
