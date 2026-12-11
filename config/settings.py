@@ -192,7 +192,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 APP_VERSION = env("APP_VERSION", "local")
 
 # Landing va sayt ma'lumotlari — bir joydan boshqariladi
-SITE_NAME = env("SITE_NAME", "OmborHub")
+SITE_NAME = env("SITE_NAME", "Mening Omborim")
 # Qidiruv tizimlarida saytni tasdiqlash kodlari (Google Search Console, Yandex Webmaster).
 # Kod o'sha xizmatlarning "HTML-teg" usulidan olinadi va serverdagi .env ga yoziladi.
 GOOGLE_SITE_VERIFICATION = env("GOOGLE_SITE_VERIFICATION")
