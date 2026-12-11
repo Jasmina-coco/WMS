@@ -9,7 +9,7 @@ class Lead(TimeStampedModel):
 
     class Status(models.TextChoices):
         NEW = "new", _("Yangi")
-        CONTACTED = "contacted", _("Bog'lanilmadi endi nima boladi ")
+        CONTACTED = "contacted", _("Bog'lanilmadi endi nima boladi!")
         AGREED = "agreed", _("Rozi bo'ldi")
         REJECTED = "rejected", _("Rad etildi")
 
