@@ -4,7 +4,7 @@
 
 ## 1. Loyiha nomi va turi
 
-**OmborHub** — omborlarni boshqarish tizimi (**WMS**), ko'p kompaniyali SaaS.
+**Mening Omborim** — omborlarni boshqarish tizimi (**WMS**), ko'p kompaniyali SaaS.
 
 Manzil: <https://vangogh.uz>
 

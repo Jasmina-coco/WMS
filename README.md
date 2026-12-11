@@ -1,4 +1,4 @@
-# OmborHub — omborlarni boshqarish tizimi (WMS)
+# Mening Omborim — omborlarni boshqarish tizimi (WMS)
 
 Ko'p kompaniyalar uchun SaaS WMS: har bir kompaniya o'z omborlari, tovarlari va xodimlari bilan
 ishlaydi, ma'lumotlar bir-biridan ajratilgan. Landing sahifadan ariza qoldiriladi, platforma

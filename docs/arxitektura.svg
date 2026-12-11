@@ -14,7 +14,7 @@
   </defs>
 
   <rect width="960" height="600" fill="#f8fafc"/>
-  <text x="24" y="34" font-size="20" font-weight="bold" fill="#172033">OmborHub — AWS arxitekturasi (ap-southeast-2, Sidney)</text>
+  <text x="24" y="34" font-size="20" font-weight="bold" fill="#172033">Mening Omborim — AWS arxitekturasi (ap-southeast-2, Sidney)</text>
 
   <!-- Foydalanuvchi va GitHub -->
   <rect class="box" x="24" y="80" width="160" height="64"/>
